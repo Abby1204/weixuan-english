@@ -148,7 +148,9 @@ to Supabase:
    deliberately mixes present Do/Does with past Did so the category doesn't give the answer
    away). Both filters are chosen in a
    pre-round settings overlay; `type` is **multi-select**, and the type chips only list types
-   that have questions in the chosen range, with a count (so midterm vs final types don't mix). `past_tense` deliberately
+   that have questions in the chosen range, with a count (so midterm vs final types don't mix). The question card only shows the
+   type tag when exactly one type was picked; with 2+ types or 全部混合 it shows just the range,
+   since the tag would give the answer away (Abby's request, 2026-12-05). `past_tense` deliberately
    merges regular and irregular verbs into one category — kept separate they'd let her
    guess the answer shape from the category alone, defeating the point.
 5. **📋 補充資料 Reference** — **browse-only, never scored**. Two decks so far:

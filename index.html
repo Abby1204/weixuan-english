@@ -2950,7 +2950,9 @@ function renderGrammar(){
   renderDots(document.getElementById('grammarDots'), grammarItems.length, grammarIdx, grammarResults);
   const item = grammarItems[grammarIdx];
   const rangeMeta = GRAMMAR_RANGES.find(r=>r.key===item.range);
-  const typeMeta = GRAMMAR_TYPES.find(t=>t.key===item.type);
+  // When the round mixes 2+ grammar types (2+ picked, or 全部混合), showing the type on the
+  // card would give the answer away, so only show it when a single type was picked.
+  const typeMeta = grammarTypes.size === 1 ? GRAMMAR_TYPES.find(t=>t.key===item.type) : null;
 
   const card = document.getElementById('grammarCard');
   card.innerHTML = '';
