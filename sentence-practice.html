@@ -38,6 +38,7 @@ h2{font-size:22px;margin:14px 0 4px}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0 32px}
 .sm{font:inherit;font-weight:700;font-size:14px;min-height:40px;padding:0 14px;border-radius:20px;border:2px solid var(--pump);background:transparent;color:var(--pump);cursor:pointer}
 .fb{margin:8px 0 0 32px;font-family:"Noto Sans TC","Comic Neue",sans-serif;font-size:15px;line-height:1.6}
+.starmsg{color:#d98a00}
 .mark{font-weight:700}.ok .mark{color:var(--ok)}.bad .mark{color:var(--red)}
 .pen{font-family:"Comic Neue",sans-serif;font-size:19px;line-height:2;margin:4px 0}
 .pen del{color:var(--red);text-decoration:line-through 2px}
@@ -206,8 +207,8 @@ function render(){
   if(cur==='stat'){main.innerHTML=statHTML();return}
   if(cur==='book'){
     const ids=Object.keys(st.book).filter(id=>ITEMS[id]);
-    main.innerHTML='<h2>錯題本</h2><p class="rule">答錯過的題目都在這裡。改對就會拿掉;今天才錯的題目,今天改對後會留到明天再考一次,確定真的會了才拿掉。</p>'+
-      (ids.length?ids.map((id,i)=>{const b=st.book[id];return `<p class="when">Part ${ITEMS[id].part}・${b.d===today()?'今天加入':'加入日期 '+esc(b.d)}${b.fix?'・今天已改對,明天再考一次':''}</p>`+qHTML(id,i+1)}).join(''):'<p class="empty">目前沒有錯題,太棒了!</p>');
+    main.innerHTML='<h2>錯題本</h2><p class="rule">答錯過的題目都在這裡,在這裡重寫,寫對就拿掉。</p>'+
+      (ids.length?ids.map((id,i)=>{const b=st.book[id];return `<p class="when">Part ${ITEMS[id].part}・${b.d===today()?'今天加入':'加入日期 '+esc(b.d)}</p>`+qHTML(id,i+1)}).join(''):'<p class="empty">目前沒有錯題,太棒了!</p>');
   } else {
     let n=0;
     main.innerHTML=`<h2>Part ${cur}</h2><p class="inst">${esc(P[cur].t)}</p>`+ORDER[cur].map(x=>x.box?`<div class="box">${esc(x.box)}</div>`:qHTML(x,++n)).join('');
@@ -231,15 +232,16 @@ function grade(id){
     if(it.s&&!it.open) h+=`<div class="pen">${esc(raw)}</div>`;
     if(it.open) h+='<br><small>這題每個人答案不同,句型對就好。參考:</small> <span class="model">'+esc(it.s)+'</span>';
     if(v.tries) h+=`<br>改了 ${v.tries} 次終於對了,記住剛剛錯在哪裡喔!`;
+    if(st.book[id]){ delete st.book[id]; if(cur==='book') h+='<br><b>🎉 改對了,這題從錯題本拿掉!</b>'; const tb=document.querySelector('#tabs button[data-k="book"] .st'); if(tb) tb.textContent=Object.keys(st.book).length }
     fb.className='fb ok'; fb.innerHTML=h; fb.hidden=false; if(sayBtn) sayBtn.hidden=false;
-    const bk=st.book[id]; if(bk){ if(bk.d===today()&&!bk.fix){bk.fix=1} else if(bk.d!==today()) delete st.book[id] }
+    if(window.parent!==window){ if((v.tries||0)<3) window.parent.postMessage({type:'sentence-correct',id:'n7bfinal:'+id},'*'); else fb.insertAdjacentHTML('beforeend','<br><small>看過答案才改對的題目沒有星星,下次自己想出來就有囉!</small>') }
     v.tries=0; save(); return true;
   }
   v.tries=(v.tries||0)+1;
   const ks=it.m&&raw?kinds(it,raw):[]; if(badB.length) ks.unshift('blank');
   // remember each kind of mistake once per question per day, for the parent view
   v.seen=v.seen||{}; ks.forEach(k=>{ const key=k+today(); if(!v.seen[key]){v.seen[key]=1; st.err[k]=(st.err[k]||0)+1} });
-  if(!st.book[id]) st.book[id]={d:today()}; else if(st.book[id].fix){st.book[id].fix=0}
+  if(!st.book[id]) st.book[id]={d:today()};
   let h=`<span class="mark">✗ 再想想看(第 ${v.tries} 次)</span>`;
   if(it.m&&!raw) h+=' <span class="miss">句子還沒寫</span>';
   if(badB.length&&v.tries<3) h+=` <span class="miss">第 ${badB.map(j=>j+1).join('、')} 個空格不對</span>`;
@@ -298,5 +300,10 @@ let armed=false;const rb=document.getElementById('reset');
 rb.addEventListener('click',()=>{if(!armed){armed=true;rb.textContent='確定要清掉嗎?再按一次';setTimeout(()=>{armed=false;rb.textContent='這一大題重寫'},3000);return}
   armed=false;rb.textContent='這一大題重寫';Object.keys(st.a).forEach(id=>{if(ITEMS[id]&&ITEMS[id].part===cur)delete st.a[id]});Object.keys(st.tw).forEach(id=>{if(ITEMS[id]&&ITEMS[id].part===cur)delete st.tw[id]});delete st.score[cur];save();render()});
 render();
+// stars come from the app around this page (one per question, first correct answer only)
+window.addEventListener('message',e=>{const d=e.data;if(e.source!==window.parent||!d||d.type!=='sentence-star')return;
+  const fb=document.getElementById('fb'+String(d.id).replace(/^n7bfinal:/,''));if(!fb||fb.hidden)return;
+  const msg=d.status==='new'?'⭐ +1 顆星!':d.status==='done'?'(這題已經拿過星星了)':'';
+  if(msg)fb.insertAdjacentHTML('beforeend',`<br><b class="starmsg">${msg}</b>`)});
 }
 </script></body></html>

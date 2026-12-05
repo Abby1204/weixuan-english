@@ -3047,6 +3047,23 @@ function finishGrammar(){
   });
 }
 
+/* ================= SENTENCE WRITING (iframe) =================
+   sentence-practice.html posts {type:'sentence-correct', id} when a question is answered right
+   before the answer was revealed. One star per question ever, tracked in save.sentenceStars
+   (synced with the rest of save). Parent mode earns nothing, same as everywhere else. */
+window.addEventListener('message', ev=>{
+  const f = document.getElementById('sentenceFrame');
+  const d = ev.data;
+  if(!f || ev.source !== f.contentWindow || !d || d.type !== 'sentence-correct' || typeof d.id !== 'string') return;
+  let status = 'parent';
+  if(currentMode === 'vicky'){
+    save.sentenceStars = save.sentenceStars || {};
+    if(save.sentenceStars[d.id]) status = 'done';
+    else { save.sentenceStars[d.id] = todayStr(); addStars(1); status = 'new'; }
+  }
+  f.contentWindow.postMessage({type:'sentence-star', id:d.id, status}, '*');
+});
+
 /* ================= REFERENCE (browse-only) ================= */
 let referenceActiveDeck = 'vocab_all';
 function openReference(){

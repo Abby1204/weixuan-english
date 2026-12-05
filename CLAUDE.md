@@ -167,8 +167,13 @@ syncs to Supabase; the sixth (寫句子) is a standalone page:
    full HTML page** (Final Test Parts A–E written-answer practice, from the N8C_final
    worksheet) loaded into an `<iframe>` on `screen-sentence`. Grading by key words, a hint
    ladder (lesson card → sentence frame → red-pen diff + answer), twin questions, a 錯題本
-   and a 家長看 error-type chart. **No stars and no Supabase**: its state is the page's
-   own `localStorage` key `n7b-final-online2`, per device. Deploy it next to `index.html`
+   and a 家長看 error-type chart. Its answers/錯題本 live in the page's own `localStorage`
+   key `n7b-final-online2`, per device. **Stars**: on a correct answer given *before* the
+   answer was revealed (under 3 wrong tries), the page `postMessage`s
+   `{type:'sentence-correct', id:'n7bfinal:A1'}` to the app, which calls `addStars(1)` once
+   per id ever (tracked in `save.sentenceStars`, synced with `save`; parent mode earns
+   nothing) and replies `{type:'sentence-star', status:'new'|'done'|'parent'}` (Abby,
+   2026-12-05: "答對還是要算獎勵 只是一題只給一次"). Opened standalone it gives no stars. Deploy it next to `index.html`
    (and as a companion file on the Artifact). Also published on its own as Artifact
    `aba5e55b-498c-4c0c-9d63-ccdbd9b06821`.
 
