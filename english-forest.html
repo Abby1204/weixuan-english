@@ -264,6 +264,8 @@
   .node.n3 .icon{ background:color-mix(in srgb, var(--coral) 28%, var(--cream)); }
   .node.n4 .icon{ background:color-mix(in srgb, var(--lavender) 28%, var(--cream)); }
   .node.n5 .icon{ background:color-mix(in srgb, var(--pink) 24%, var(--cream)); }
+  .node.n6 .icon{ background:color-mix(in srgb, var(--ok) 26%, var(--cream)); }
+  .sentence-frame{ display:block; width:100%; height:calc(100vh - 110px); min-height:520px; border:0; border-radius:18px; background:#fffdf7; }
   .node h3{ font-size:17px; font-weight:800; color:var(--pink-deep); }
   .node p{ margin:4px 0 0; font-size:12.5px; color:var(--ink-soft); line-height:1.5; }
 
@@ -709,6 +711,11 @@
         <h3>文法練習</h3>
         <p>Grammar · 依期中/期末範圍出題,真實考題</p>
       </button>
+      <button class="node n6" onclick="openActivity('sentence')">
+        <div class="icon">✍️</div>
+        <h3>寫句子</h3>
+        <p>Sentences · 照考卷題型寫完整句子,寫錯有提示和錯題本</p>
+      </button>
       <button class="node n5" onclick="openActivity('reference')">
         <div class="icon">📋</div>
         <h3>補充資料</h3>
@@ -793,6 +800,12 @@
     <button class="backbtn" onclick="goHome()">← 回首頁</button>
     <div class="chiprow" id="referenceDeckChips"></div>
     <div id="referenceContent"></div>
+  </section>
+
+  <!-- SENTENCE WRITING (standalone page in an iframe; its answers live in that page's own localStorage, no stars) -->
+  <section class="screen" id="screen-sentence" hidden>
+    <button class="backbtn" onclick="goHome()">← 回首頁</button>
+    <iframe class="sentence-frame" id="sentenceFrame" title="寫句子"></iframe>
   </section>
 
 </div>
@@ -1988,13 +2001,18 @@ function goHome(){
   pullCloudData();
 }
 function showScreen(name){
-  ['home','flash','quiz','spell','grammar','reference'].forEach(s=>{
+  ['home','flash','quiz','spell','grammar','reference','sentence'].forEach(s=>{
     document.getElementById('screen-'+s).hidden = (s !== name);
   });
 }
 function openActivity(name){
   if(name === 'grammar'){ openGrammarMode(); return; }
   if(name === 'reference'){ openReference(); return; }
+  if(name === 'sentence'){
+    const f = document.getElementById('sentenceFrame');
+    if(!f.getAttribute('src')) f.setAttribute('src', 'sentence-practice.html');
+    showScreen('sentence'); window.scrollTo({top:0}); return;
+  }
   if(getPool().length === 0){
     document.getElementById('selectionSummary').textContent = '⚠️ 請先在上面選擇至少一課,才能開始複習喔!';
     document.getElementById('selectionSummary').style.color = 'var(--coral-deep)';
