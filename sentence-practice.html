@@ -38,6 +38,7 @@ h2{font-size:22px;margin:14px 0 4px}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0 32px}
 .sm{font:inherit;font-weight:700;font-size:14px;min-height:40px;padding:0 14px;border-radius:20px;border:2px solid var(--pump);background:transparent;color:var(--pump);cursor:pointer}
 .fb{margin:8px 0 0 32px;font-family:"Noto Sans TC","Comic Neue",sans-serif;font-size:15px;line-height:1.6}
+.starmsg{color:#d98a00}
 .mark{font-weight:700}.ok .mark{color:var(--ok)}.bad .mark{color:var(--red)}
 .pen{font-family:"Comic Neue",sans-serif;font-size:19px;line-height:2;margin:4px 0}
 .pen del{color:var(--red);text-decoration:line-through 2px}
@@ -233,6 +234,7 @@ function grade(id){
     if(v.tries) h+=`<br>改了 ${v.tries} 次終於對了,記住剛剛錯在哪裡喔!`;
     fb.className='fb ok'; fb.innerHTML=h; fb.hidden=false; if(sayBtn) sayBtn.hidden=false;
     const bk=st.book[id]; if(bk){ if(bk.d===today()&&!bk.fix){bk.fix=1} else if(bk.d!==today()) delete st.book[id] }
+    if(window.parent!==window){ if((v.tries||0)<3) window.parent.postMessage({type:'sentence-correct',id:'n7bfinal:'+id},'*'); else fb.insertAdjacentHTML('beforeend','<br><small>看過答案才改對的題目沒有星星,下次自己想出來就有囉!</small>') }
     v.tries=0; save(); return true;
   }
   v.tries=(v.tries||0)+1;
@@ -298,5 +300,10 @@ let armed=false;const rb=document.getElementById('reset');
 rb.addEventListener('click',()=>{if(!armed){armed=true;rb.textContent='確定要清掉嗎?再按一次';setTimeout(()=>{armed=false;rb.textContent='這一大題重寫'},3000);return}
   armed=false;rb.textContent='這一大題重寫';Object.keys(st.a).forEach(id=>{if(ITEMS[id]&&ITEMS[id].part===cur)delete st.a[id]});Object.keys(st.tw).forEach(id=>{if(ITEMS[id]&&ITEMS[id].part===cur)delete st.tw[id]});delete st.score[cur];save();render()});
 render();
+// stars come from the app around this page (one per question, first correct answer only)
+window.addEventListener('message',e=>{const d=e.data;if(e.source!==window.parent||!d||d.type!=='sentence-star')return;
+  const fb=document.getElementById('fb'+String(d.id).replace(/^n7bfinal:/,''));if(!fb||fb.hidden)return;
+  const msg=d.status==='new'?'⭐ +1 顆星!':d.status==='done'?'(這題已經拿過星星了)':'';
+  if(msg)fb.insertAdjacentHTML('beforeend',`<br><b class="starmsg">${msg}</b>`)});
 }
 </script></body></html>
