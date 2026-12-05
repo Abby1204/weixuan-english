@@ -2871,21 +2871,35 @@ function openGrammarMode(){
   document.getElementById('grammarModeOverlay').hidden = false;
 }
 function renderGrammarModeChips(){
-  renderChips(document.getElementById('grammarRangeRow'), GRAMMAR_RANGES, pendingGrammarRange, (k)=>{ pendingGrammarRange = k; renderGrammarModeChips(); });
+  renderChips(document.getElementById('grammarRangeRow'), GRAMMAR_RANGES, pendingGrammarRange, (k)=>{
+    pendingGrammarRange = k;
+    // drop type picks that have no questions in the newly chosen range
+    const avail = grammarTypeCounts(k);
+    for(const t of Array.from(pendingGrammarTypes)) if(!avail[t]) pendingGrammarTypes.delete(t);
+    renderGrammarModeChips();
+  });
   renderGrammarTypeChips();
+}
+// question count per type within a range ('all' = every range)
+function grammarTypeCounts(rangeKey){
+  const counts = {};
+  filterGrammarPool(rangeKey, null).forEach(g=>{ counts[g.type] = (counts[g.type]||0) + 1; });
+  return counts;
 }
 function renderGrammarTypeChips(){
   const container = document.getElementById('grammarTypeRow');
+  const counts = grammarTypeCounts(pendingGrammarRange);
   container.innerHTML = '';
   const allBtn = document.createElement('button');
   allBtn.className = 'chip' + (pendingGrammarTypes.size===0 ? ' active' : '');
   allBtn.textContent = '🌈 全部混合';
   allBtn.onclick = () => { pendingGrammarTypes.clear(); renderGrammarTypeChips(); };
   container.appendChild(allBtn);
-  GRAMMAR_TYPES.forEach(t=>{
+  // only show types that actually have questions in the chosen range
+  GRAMMAR_TYPES.filter(t=>counts[t.key]).forEach(t=>{
     const b = document.createElement('button');
     b.className = 'chip' + (pendingGrammarTypes.has(t.key) ? ' active' : '');
-    b.textContent = t.icon + ' ' + t.label;
+    b.textContent = t.icon + ' ' + t.label + ' (' + counts[t.key] + ')';
     b.onclick = () => {
       if(pendingGrammarTypes.has(t.key)) pendingGrammarTypes.delete(t.key);
       else pendingGrammarTypes.add(t.key);

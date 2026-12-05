@@ -140,11 +140,15 @@ to Supabase:
    at all) plus the same count selector.
 4. **文法練習 Grammar** — question bank tagged by **both** `range` (`midterm`/`final`,
    matching her actual exam scope — she deliberately does *not* want per-lesson
-   granularity here, only reviews grammar before big exams) and `type` (8 categories as of
-   this writing: `past_tense`, `there_was_were`, `comparative`, `modal`,
-   `preposition`, `used_to`, `be_past`, `adjective` — `did_question` existed early on but
-   Abby deleted it and its questions). Both filters are chosen in a
-   pre-round settings overlay; `type` is **multi-select**. `past_tense` deliberately
+   granularity here, only reviews grammar before big exams) and `type` (14 categories as of
+   this writing: midterm `past_tense`, `there_was_were`, `comparative`, `modal`,
+   `preposition`, `used_to`, `be_past`, `adjective`, plus final-term `continuous`,
+   `do_does_did`, `pronoun`, `going_to`, `article`, `question_word` added 2026-12-05 —
+   `did_question` existed early on but Abby deleted it and its questions; `do_does_did`
+   deliberately mixes present Do/Does with past Did so the category doesn't give the answer
+   away). Both filters are chosen in a
+   pre-round settings overlay; `type` is **multi-select**, and the type chips only list types
+   that have questions in the chosen range, with a count (so midterm vs final types don't mix). `past_tense` deliberately
    merges regular and irregular verbs into one category — kept separate they'd let her
    guess the answer shape from the category alone, defeating the point.
 5. **📋 補充資料 Reference** — **browse-only, never scored**. Two decks so far:
@@ -177,8 +181,9 @@ semester-structure concept, not course content, and isn't expected to change wit
   edits go to `lessonOverrides` (still in Supabase, not this file) rather than mutating
   `vocab.json` directly.
 - **`grammar.json`**: `{courseLevel, types: [{key,label,icon}, ...], questions: [...]}`.
-  Loaded into `GRAMMAR_TYPES`/`GRAMMAR`. 300 questions as of this writing, all
-  `range:"midterm"` so far, schema `{range, type, s, o[4], a, e}`. `types` moved into this
+  Loaded into `GRAMMAR_TYPES`/`GRAMMAR`. 465 questions as of this writing (300
+  `range:"midterm"` + 165 `range:"final"` added 2026-12-05 from the Lesson 10–19 / F&F
+  Unit 13–15 homework, quizzes and Vicky's marked mistakes), schema `{range, type, s, o[4], a, e}`. `types` moved into this
   file (rather than staying hardcoded like `GRAMMAR_RANGES`) specifically because Abby
   confirmed the category set itself changes per course level, unlike `range`. Abby curates
   both `types` and `questions` herself (pastes/edits entries directly in this file) rather
