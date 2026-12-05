@@ -147,7 +147,8 @@ to Supabase:
    `did_question` existed early on but Abby deleted it and its questions; `do_does_did`
    deliberately mixes present Do/Does with past Did so the category doesn't give the answer
    away). Both filters are chosen in a
-   pre-round settings overlay; `type` is **multi-select**. `past_tense` deliberately
+   pre-round settings overlay; `type` is **multi-select**, and the type chips only list types
+   that have questions in the chosen range, with a count (so midterm vs final types don't mix). `past_tense` deliberately
    merges regular and irregular verbs into one category — kept separate they'd let her
    guess the answer shape from the category alone, defeating the point.
 5. **📋 補充資料 Reference** — **browse-only, never scored**. Two decks so far:
