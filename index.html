@@ -270,7 +270,14 @@
   .node.n4 .icon{ background:color-mix(in srgb, var(--lavender) 28%, var(--cream)); }
   .node.n5 .icon{ background:color-mix(in srgb, var(--pink) 24%, var(--cream)); }
   .node.n6 .icon{ background:color-mix(in srgb, var(--ok) 26%, var(--cream)); }
-  .sentence-frame{ display:block; width:100%; height:calc(100vh - 110px); min-height:520px; border:0; border-radius:18px; background:#fffdf7; }
+  /* 寫句子 takes the whole screen on a tablet: one slim bar + the page, and only one scroll (the page's own) */
+  body:has(#screen-sentence:not([hidden])){ overflow:hidden; }
+  #screen-sentence:not([hidden]){ position:fixed; inset:0; z-index:50; display:flex; flex-direction:column; background:var(--cream); }
+  .sentence-top{ display:flex; align-items:center; gap:10px; padding:8px max(12px,env(safe-area-inset-left)) 8px; padding-top:max(8px,env(safe-area-inset-top)); border-bottom:1px solid var(--line); background:var(--cream-2); }
+  .sentence-top .backbtn{ margin:0; }
+  .sentence-top h2{ margin:0; font-size:18px; flex:1; color:var(--pink-deep); }
+  .sentence-top .sentence-stars{ font-weight:700; font-size:15px; white-space:nowrap; }
+  .sentence-frame{ display:block; flex:1; width:100%; border:0; background:var(--cream); }
   .node h3{ font-size:17px; font-weight:800; color:var(--pink-deep); }
   .node p{ margin:4px 0 0; font-size:12.5px; color:var(--ink-soft); line-height:1.5; }
 
@@ -811,7 +818,11 @@
 
   <!-- SENTENCE WRITING (standalone page in an iframe; its answers live in that page's own localStorage, no stars) -->
   <section class="screen" id="screen-sentence" hidden>
-    <button class="backbtn" onclick="goHome()">← 回首頁</button>
+    <div class="sentence-top">
+      <button class="backbtn" onclick="goHome()">← 回首頁</button>
+      <h2>✍️ 寫句子</h2>
+      <span class="sentence-stars" id="sentenceStars"></span>
+    </div>
     <iframe class="sentence-frame" id="sentenceFrame" title="寫句子"></iframe>
   </section>
 
@@ -2018,7 +2029,7 @@ function openActivity(name){
   if(name === 'sentence'){
     const f = document.getElementById('sentenceFrame');
     if(!f.getAttribute('src')) f.setAttribute('src', 'sentence-practice.html');
-    showScreen('sentence'); window.scrollTo({top:0}); return;
+    showScreen('sentence'); refreshSentenceStars(); return;
   }
   if(getPool().length === 0){
     document.getElementById('selectionSummary').textContent = '⚠️ 請先在上面選擇至少一課,才能開始複習喔!';
@@ -3058,6 +3069,10 @@ function finishGrammar(){
    sentence-practice.html posts {type:'sentence-correct', id} when a question is answered right
    before the answer was revealed. One star per question ever, tracked in save.sentenceStars
    (synced with the rest of save). Parent mode earns nothing, same as everywhere else. */
+function refreshSentenceStars(){
+  const el = document.getElementById('sentenceStars');
+  if(el) el.textContent = currentMode === 'vicky' ? '🎃 本季 ' + seasonStars() + ' · ⭐ ' + save.stars : '🔧 家長模式(不計星星)';
+}
 window.addEventListener('message', ev=>{
   const f = document.getElementById('sentenceFrame');
   const d = ev.data;
@@ -3068,6 +3083,7 @@ window.addEventListener('message', ev=>{
     if(save.sentenceStars[d.id]) status = 'done';
     else { save.sentenceStars[d.id] = todayStr(); addStars(1); status = 'new'; }
   }
+  refreshSentenceStars();
   f.contentWindow.postMessage({type:'sentence-star', id:d.id, status}, '*');
 });
 

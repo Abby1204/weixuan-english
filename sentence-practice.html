@@ -62,13 +62,33 @@ h2{font-size:22px;margin:14px 0 4px}
 .num{text-align:right;font-weight:700}
 .empty{color:var(--mute);font-family:"Noto Sans TC",sans-serif;padding:20px 0}
 .when{font-size:13px;color:var(--mute);font-family:"Noto Sans TC",sans-serif}
+/* the check bar and the tabs stay in reach while she scrolls (tablet) */
+.tabs{position:sticky;top:0;z-index:5;background:var(--paper);padding:8px 0;margin:10px 0 4px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}.tabs button{flex:none}
+#bar{position:sticky;bottom:0;z-index:5;background:var(--paper);padding:10px 0 calc(10px + env(safe-area-inset-bottom));margin-top:12px;border-top:1px solid var(--dash)}
+.how{margin:0 0 6px}.how summary{cursor:pointer;color:var(--mute);font-family:"Noto Sans TC",sans-serif;font-size:15px;min-height:36px;display:flex;align-items:center}
+/* inside the 南瓜屋 app: no second title, no card frame, same night palette as the app */
+.embed{--bg:#1B1330;--paper:#1B1330;--ink:#F5F0FF;--mute:#BDB0DA;--card:#2A1F47;--line:#6d5f93;--dash:#3A2C5E;color-scheme:dark}
+.embed header{display:none}
+.embed .wrap{padding:0 max(16px,env(safe-area-inset-left)) 0;max-width:900px}
+.embed .sheet{background:none;box-shadow:none;padding:0;border-radius:0}
+.embed .tabs{margin-top:0}
+/* wider screens (tablet): the check button sits beside the writing line, so each question is one short block */
+@media(min-width:601px){
+ .q{display:grid;grid-template-columns:24px minmax(0,1fr) auto;column-gap:8px}
+ .q>.tag,.q>.qt{grid-column:1/-1}
+ .q>.ln{grid-column:2;width:100%;margin:6px 0 0}
+ .q>.acts{grid-column:3;margin:6px 0 0;align-self:end;flex-direction:column;align-items:stretch}
+ .q>.fb{grid-column:2/-1;margin-left:0}
+}
 @media(max-width:600px){.ln,.acts,.fb,.q.twin{margin-left:0;width:100%}.row{grid-template-columns:minmax(0,7em) minmax(0,1fr) 2.5em}body{font-size:16px}}
 @media(prefers-reduced-motion:no-preference){.fb{animation:pop .25s ease-out}@keyframes pop{from{opacity:0;transform:translateY(-4px)}}}
 </style></head><body>
+<script>if(window.parent!==window)document.documentElement.classList.add('embed')</script>
 <div class="wrap"><div class="sheet">
 <header><h1>Level 7 — Final Test Practice</h1><p>Lessons 10–19 · Family and Friends 3 Unit 13–15 · 線上作答版(跟紙本題目一樣)</p></header>
 <nav class="tabs" id="tabs"></nav>
-<p class="rule" id="rule">寫完整的英文句子(大寫開頭、句點或問號結尾)。每題可以按「對這題答案」,或全部寫完按下面的「對已寫的答案」(沒寫的會跳過)。答錯時先給提示,改第三次才看答案。答案會自動存在這台平板上。</p>
+<details class="how"><summary>ℹ️ 怎麼作答</summary><p class="rule" id="rule">寫完整的英文句子(大寫開頭、句點或問號結尾)。每題可以按「對這題答案」,或全部寫完按下面的「對已寫的答案」(沒寫的會跳過)。答錯時先給提示,改第三次才看答案。答案會自動存在這台平板上。</p></details>
 <main id="part"></main>
 <div class="bar" id="bar"><button class="btn" id="check">對已寫的答案</button><button class="btn ghost" id="reset">這一大題重寫</button><span class="score" id="score"></span></div>
 <div class="tip">作答前口訣:<b>換人稱、補 be、改動詞、抄完整時間地點</b></div>
@@ -285,6 +305,8 @@ function statHTML(){
 // ---------- events ----------
 document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cur=b.dataset.k;render();window.scrollTo({top:0})});
 const main=document.getElementById('part');
+// tablet keyboard: keep the line she is writing on in view
+main.addEventListener('focusin',e=>{if(e.target.matches('.ln,.bl'))setTimeout(()=>e.target.scrollIntoView({block:'center',behavior:'smooth'}),350)});
 main.addEventListener('input',e=>{const el=e.target,id=el.dataset.id;if(!id)return;const v=ansOf(id);
   if(el.classList.contains('ln')){v.t=el.value;grow(el)}else{v.b=v.b||[];v.b[+el.dataset.b]=el.value} save()});
 let clr=false;
