@@ -120,8 +120,8 @@ resetting to defaults (Abby's real stars/combo/streak must never be wiped).
 
 ## App structure
 
-Five home-screen activities, all reading from a shared `save`/`config` state that syncs
-to Supabase:
+Six home-screen activities. The first five read from a shared `save`/`config` state that
+syncs to Supabase; the sixth (寫句子) is a standalone page:
 
 1. **單字卡 Flashcards** — random-order browsing (no fixed sequence, ⬅️/➡️ with history
    for back/forward), auto-plays pronunciation twice per card (normal speed, then 1.5s
@@ -162,6 +162,15 @@ to Supabase:
    shared button, and each group gets a distinct token color). New teacher handouts get
    appended to `reference.json`; Abby explicitly does **not** want this content folded
    into the quiz/spelling reward pool.
+
+6. **✍️ 寫句子 Sentences** — added 2026-12-05. `sentence-practice.html` is a **standalone,
+   full HTML page** (Final Test Parts A–E written-answer practice, from the N8C_final
+   worksheet) loaded into an `<iframe>` on `screen-sentence`. Grading by key words, a hint
+   ladder (lesson card → sentence frame → red-pen diff + answer), twin questions, a 錯題本
+   and a 家長看 error-type chart. **No stars and no Supabase**: its state is the page's
+   own `localStorage` key `n7b-final-online2`, per device. Deploy it next to `index.html`
+   (and as a companion file on the Artifact). Also published on its own as Artifact
+   `aba5e55b-498c-4c0c-9d63-ccdbd9b06821`.
 
 ## Content model
 

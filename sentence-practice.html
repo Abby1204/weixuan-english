@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>期末練習 線上作答</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&family=Noto+Sans+TC:wght@400;700&display=swap">
+<style>
+[hidden]{display:none!important}
+/* VOICE: friendly, calm homework sheet for a 10-year-old; encouraging, never noisy.
+   IDEA: the PGLS workbook page — ruled handwriting lines you write on, then the teacher's red pen.
+   PICTURE: the sheet itself; corrections appear as red-pen marks over her own sentence.
+   COLOUR and TYPE: paper white / night ink, pumpkin #e8772e accent (her app), red pen #d23b3b, green #2e8b57; Comic Neue + Noto Sans TC.
+   LAYOUT: one centred paper column, tabs on top (Parts, 錯題本, 家長看), check per question and per part. */
+:root{color-scheme:light dark;--bg:light-dark(#f3efe7,#17121f);--paper:light-dark(#fffdf8,#221b2d);--ink:light-dark(#1d1a22,#efe9f5);--mute:light-dark(#6b6574,#a99fb6);--line:light-dark(#9aa3ad,#5d5670);--dash:light-dark(#c9ced4,#3f3850);--card:light-dark(#fff4e8,#2d2236);--pump:#e8772e;--red:#d23b3b;--ok:#2e8b57}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Comic Neue","Noto Sans TC",sans-serif;overflow-x:clip}
+.wrap{max-width:860px;margin:0 auto;padding:clamp(14px,3vw,32px) max(3vw,12px) 60px}
+.sheet{background:var(--paper);border-radius:14px;box-shadow:0 2px 0 rgba(0,0,0,.05),0 10px 30px rgba(0,0,0,.08);padding:clamp(16px,4vw,40px)}
+header h1{font-size:clamp(26px,4.5vw,36px);line-height:1.1;margin:0 0 4px}
+header p{margin:0;color:var(--mute);font-size:15px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 8px}
+.tabs button{font:inherit;font-weight:700;min-height:44px;padding:0 14px;border-radius:22px;border:2px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.tabs button.on{background:var(--pump);border-color:var(--pump);color:#fff}
+.tabs .st{font-size:13px;margin-left:4px;opacity:.9}
+.rule{font-size:15px;color:var(--mute);margin:6px 0 14px;font-family:"Noto Sans TC",sans-serif}
+h2{font-size:22px;margin:14px 0 4px}
+.inst{font-weight:700;margin:0 0 6px}
+.box{border:2px solid var(--ink);padding:6px 10px;font-weight:700;font-style:italic;margin:14px 0 6px;font-size:16px}
+.q{padding:10px 0 14px;border-bottom:1px solid var(--dash)}
+.q.twin{margin:8px 0 0 32px;padding:10px 12px;border:2px dashed var(--pump);border-radius:10px}
+.tag{display:inline-block;font-family:"Noto Sans TC",sans-serif;font-size:12px;font-weight:700;color:#fff;background:var(--pump);border-radius:10px;padding:1px 8px;margin-bottom:4px}
+.qt{display:flex;gap:8px}.qt b{flex:none;width:24px}
+.bl{font:inherit;font-weight:700;width:6.2em;min-height:36px;border:0;border-bottom:2px solid var(--ink);background:transparent;color:var(--ink);text-align:center;font-size:17px;margin:0 3px;padding:0 2px}
+.ln{display:block;width:calc(100% - 32px);margin:8px 0 0 32px;font:inherit;font-size:19px;color:var(--ink);border:0;resize:none;overflow:hidden;
+  background:repeating-linear-gradient(to bottom,transparent 0 11px,var(--line) 11px 12px,transparent 12px 24px,var(--dash) 24px 25px,transparent 25px 37px,var(--ink) 37px 38.5px,transparent 38.5px 50px);
+  line-height:50px;min-height:50px;padding:0 4px}
+.ln:focus,.bl:focus,button:focus-visible{outline:3px solid color-mix(in srgb,var(--pump) 55%,transparent);outline-offset:2px;border-radius:4px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0 32px}
+.sm{font:inherit;font-weight:700;font-size:14px;min-height:40px;padding:0 14px;border-radius:20px;border:2px solid var(--pump);background:transparent;color:var(--pump);cursor:pointer}
+.fb{margin:8px 0 0 32px;font-family:"Noto Sans TC","Comic Neue",sans-serif;font-size:15px;line-height:1.6}
+.mark{font-weight:700}.ok .mark{color:var(--ok)}.bad .mark{color:var(--red)}
+.pen{font-family:"Comic Neue",sans-serif;font-size:19px;line-height:2;margin:4px 0}
+.pen del{color:var(--red);text-decoration:line-through 2px}
+.pen ins{color:var(--red);text-decoration:none;font-weight:700;border-bottom:2px solid var(--red)}
+.pen .sw{border:2px solid var(--red);border-radius:50%;padding:0 3px}
+.model{color:var(--red);font-family:"Comic Neue",sans-serif;font-size:18px;font-weight:700}
+.frame{font-family:"Comic Neue",sans-serif;font-size:18px;font-weight:700;letter-spacing:.3px}
+.miss{color:var(--red)}
+.card{background:var(--card);border-left:5px solid var(--pump);border-radius:8px;padding:8px 12px;margin:8px 0}
+.card h4{margin:0 0 2px;font-size:15px}
+.card p{margin:2px 0}.card .ex{font-family:"Comic Neue",sans-serif;font-size:16px}
+.x{color:var(--red)}.v{color:var(--ok)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+.btn{font:inherit;font-weight:700;min-height:48px;padding:0 22px;border-radius:24px;border:0;background:var(--pump);color:#fff;cursor:pointer;font-size:17px}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.score{font-weight:700;font-size:18px;font-family:"Noto Sans TC",sans-serif}
+.tip{margin-top:22px;padding:10px 14px;border:2px dashed var(--pump);border-radius:10px;font-family:"Noto Sans TC",sans-serif;font-size:15px}
+.stat{font-family:"Noto Sans TC",sans-serif}
+.row{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 3em;gap:10px;align-items:center;margin:8px 0}
+.track{height:18px;background:var(--dash);border-radius:9px;overflow:hidden}.fill{height:100%;background:var(--red);border-radius:9px}
+.num{text-align:right;font-weight:700}
+.empty{color:var(--mute);font-family:"Noto Sans TC",sans-serif;padding:20px 0}
+.when{font-size:13px;color:var(--mute);font-family:"Noto Sans TC",sans-serif}
+@media(max-width:600px){.ln,.acts,.fb,.q.twin{margin-left:0;width:100%}.row{grid-template-columns:minmax(0,7em) minmax(0,1fr) 2.5em}body{font-size:16px}}
+@media(prefers-reduced-motion:no-preference){.fb{animation:pop .25s ease-out}@keyframes pop{from{opacity:0;transform:translateY(-4px)}}}
+</style></head><body>
+<div class="wrap"><div class="sheet">
+<header><h1>Level 7 — Final Test Practice</h1><p>Lessons 10–19 · Family and Friends 3 Unit 13–15 · 線上作答版(跟紙本題目一樣)</p></header>
+<nav class="tabs" id="tabs"></nav>
+<p class="rule" id="rule">寫完整的英文句子(大寫開頭、句點或問號結尾)。每題可以按「對這題答案」,或全部寫完按下面的「對已寫的答案」(沒寫的會跳過)。答錯時先給提示,改第三次才看答案。答案會自動存在這台平板上。</p>
+<main id="part"></main>
+<div class="bar" id="bar"><button class="btn" id="check">對已寫的答案</button><button class="btn ghost" id="reset">這一大題重寫</button><span class="score" id="score"></span></div>
+<div class="tip">作答前口訣:<b>換人稱、補 be、改動詞、抄完整時間地點</b></div>
+</div></div>
+<script>
+{
+// ---------- content ----------
+const T=(q,s,m,o={})=>Object.assign({q,s,m},o);
+const P={
+A:{t:'Answer the questions in complete sentences.',items:[
+ {box:'Questions 1 & 2: Amy started reading a comic book at 3:00. She finished at 4:30.'},
+ T('Was Amy reading a comic book at 4:00 last Saturday?','Yes, she was reading a comic book at 4:00 last Saturday.',['yes','she was reading','comic book','4:00','last saturday'],{h:'4:00 在 3:00–4:30 之間 → Yes',tw:T('(Max watched TV from 6:00 to 7:30.) Was Max watching TV at 7:00 last night?','Yes, he was watching TV at 7:00 last night.',['yes','he was watching','tv','7:00','last night'])}),
+ T('What was Amy doing at 3:15 last Saturday?','She was reading a comic book at 3:15 last Saturday.',['she was reading','comic book','3:15','last saturday'],{tw:T('(Max watched TV from 6:00 to 7:30.) What was Max doing at 6:30 last night?','He was watching TV at 6:30 last night.',['he was watching','tv','6:30','last night'])}),
+ {box:'Questions 3 & 4: You and your brother started playing board games at 7:00. You finished at 8:00.'},
+ T('Were you and your brother playing board games at 8:30 last night?',"No, we weren't playing board games at 8:30 last night.",['no',"we weren't|we were not",'playing board games','8:30','last night'],{h:'you and your brother → we',tw:T('(You and Holly baked cookies from 2:00 to 3:00.) Were you and Holly baking cookies at 3:30 yesterday?',"No, we weren't baking cookies at 3:30 yesterday.",['no',"we weren't|we were not",'baking cookies','3:30','yesterday'])}),
+ T('What were you and your brother doing at 7:30 last night?','We were playing board games at 7:30 last night.',['we were playing','board games','7:30','last night'],{tw:T('(You and Holly baked cookies from 2:00 to 3:00.) What were you and Holly doing at 2:30 yesterday?','We were baking cookies at 2:30 yesterday.',['we were baking','cookies','2:30','yesterday'])}),
+ T('What was I doing at 9:00 last Sunday morning? ( drink / tea )','You were drinking tea at 9:00 last Sunday morning.',['you were drinking','tea','9:00','last sunday morning'],{h:'老師問 I → 回答 You',tw:T('What was I doing at 7:00 last night? ( read / newspaper )','You were reading a newspaper at 7:00 last night.',['you were reading','newspaper','7:00','last night'])}),
+ T('Was Leo riding his bicycle at the park at 4:00 yesterday afternoon? ( Yes )','Yes, he was riding his bicycle at the park at 4:00 yesterday afternoon.',['yes','he was riding','his bicycle','at the park','4:00','yesterday afternoon'],{h:'Leo → he,was 不能漏',tw:T('Was Amy swimming in the pool at 3:00 last Sunday? ( Yes )','Yes, she was swimming in the pool at 3:00 last Sunday.',['yes','she was swimming','in the pool','3:00','last sunday'])})]},
+B:{t:'Fill in the blank (Am / Is / Are / Was / Were / Do / Does / Did). Then answer in a complete sentence.',items:[
+ T('___ your dad cooking dinner at the moment? ( Yes )','Yes, he is cooking dinner at the moment.',['yes',"he is cooking|he's cooking",'dinner','at the moment'],{b:['is'],h:'at the moment = 現在 → is,不是 was',tw:T('___ your mom reading a book now? ( Yes )','Yes, she is reading a book now.',['yes',"she is reading|she's reading",'a book','now'],{b:['is']})}),
+ T('___ Holly and Max playing the piano at 6:00 last night? ( No )',"No, they weren't playing the piano at 6:00 last night.",['no',"they weren't|they were not",'playing the piano','6:00','last night'],{b:['were'],h:'play the piano 要有 the',tw:T('___ Leo and Billy swimming at 5:00 yesterday? ( No )',"No, they weren't swimming at 5:00 yesterday.",['no',"they weren't|they were not",'swimming','5:00','yesterday'],{b:['were']})}),
+ T('___ your sister usually watch TV after school? ( No / never )','No, she never watches TV after school.',['no','she never watches','tv','after school'],{b:['does'],h:'never 也要 watches',tw:T('___ your brother usually play soccer on Sundays? ( No / rarely )','No, he rarely plays soccer on Sundays.',['no','he rarely plays','soccer','on sundays'],{b:['does']})}),
+ T('___ you and your friends go to the beach last summer? ( Yes )','Yes, we went to the beach last summer.',['yes','we went','to the beach','last summer'],{b:['did'],h:'go → went',tw:T('___ you and your family visit Grandma last weekend? ( Yes )','Yes, we visited Grandma last weekend.',['yes','we visited','grandma','last weekend'],{b:['did']})}),
+ T('___ Billy have a big backpack? ( Yes )','Yes, he has a big backpack.',['yes','he has','a big backpack'],{b:['does'],h:'問句用 have,肯定句用 has',tw:T('___ Amy have a red skateboard? ( Yes )','Yes, she has a red skateboard.',['yes','she has','a red skateboard'],{b:['does']})}),
+ T('What ___ you and your family usually do ___ Sundays?','We usually … on Sundays.',['we usually','on sundays'],{b:['do','on'],open:1,tw:T('What ___ your dad usually do ___ Saturday mornings?','He usually … on Saturday mornings.',['he usually','on saturday mornings'],{b:['does','on'],open:1})})]},
+C:{t:'Write the question.',items:[
+ T('No, I was not eating breakfast at 7:00 this morning.','Were you eating breakfast at 7:00 this morning?',['were you eating','breakfast','7:00','this morning','?'],{h:'I → you',tw:T('No, I was not watching TV at 9:00 last night.','Were you watching TV at 9:00 last night?',['were you watching','tv','9:00','last night','?'])}),
+ T('Yes, you were helping me with my homework at 8:00 last night.','Was I helping you with your homework at 8:00 last night?',['was i helping you','with your homework','8:00','last night','?'],{h:'you → I,me → you,my → your',tw:T('Yes, you were talking to my mom at 4:00 yesterday.','Was I talking to your mom at 4:00 yesterday?',['was i talking to your mom','4:00','yesterday','?'])}),
+ T("Yes, she usually plays tennis on Saturdays. ( Change 'she' to a proper noun. )",'Does Amy usually play tennis on Saturdays?',['does','usually play','tennis','on saturdays','?'],{no:['usually plays','does she'],h:'Does 後面 play 不加 s;人名任選',tw:T("Yes, he always walks to school in the morning. ( Change 'he' to a proper noun. )",'Does Max always walk to school in the morning?',['does','always walk','to school','in the morning','?'],{no:['always walks','does he']})}),
+ T("No, they didn't visit the museum last Friday. ( Change 'they' to proper nouns. )",'Did Max and Leo visit the museum last Friday?',['did','visit the museum','last friday','?'],{no:['visited','did they'],h:'Did 後面用原形 visit',tw:T("No, they didn't eat pizza last Sunday. ( Change 'they' to proper nouns. )",'Did Holly and Amy eat pizza last Sunday?',['did','eat pizza','last sunday','?'],{no:['ate','did they']})}),
+ T("Yes, we are packing our suitcases at the moment. ( Change 'we' to proper nouns. )",'Are Holly and Amy packing their suitcases at the moment?',['are','packing their suitcases','at the moment','?'],{no:['our suitcases'],h:'our → their',tw:T("Yes, we are cleaning our classroom at the moment. ( Change 'we' to proper nouns. )",'Are Leo and Max cleaning their classroom at the moment?',['are','cleaning their classroom','at the moment','?'],{no:['our classroom']})})]},
+D:{t:'Rewrite the sentences. Use subject, object and possessive pronouns.',items:[
+ T('Holly and Amy ate the sandwiches in the kitchen.','They ate them in the kitchen.',['they ate them'],{h:'the sandwiches → them(不是 then)',tw:T('Leo and Max played soccer with Holly.','They played soccer with her.',['they played soccer with her'])}),
+ T('Max gave the dictionary to Leo.','He gave it to him.',['he gave it to him'],{tw:T('Amy gave the cookies to Billy and Rosy.','She gave them to them.',['she gave them to them'])}),
+ T("This is Dad's calculator. This is ___ calculator. This is ___.",'',null,{b:['his','his'],tw:T("This is Amy's hairbrush. This is ___ hairbrush. This is ___.",'',null,{b:['her','hers']})}),
+ T("These are my cousins' towels. They are ___ towels. They are ___.",'',null,{b:['their','theirs'],tw:T('This is my ticket. This is ___ ticket. This is ___.','',null,{b:['my','mine']})})]},
+E:{t:'Family and Friends 3: Answer the questions in complete sentences.',items:[
+ T('Did you eat breakfast at home yesterday? ( Yes )','Yes, I ate breakfast at home yesterday.',['yes','i ate breakfast','at home','yesterday'],{h:'eat → ate',tw:T('Did you watch TV last night? ( No )',"No, I didn't watch TV last night.",['no',"i didn't watch|i did not watch",'tv','last night'],{no:['watched']})}),
+ T('Where did you go last weekend?','I went to … last weekend.',['i went to','last weekend'],{open:1,h:'go → went',tw:T('What did you do last Sunday?','I … last Sunday.(動詞用過去式)',['i','last sunday'],{open:1})}),
+ T('When did you go to bed last night?','I went to bed at … last night.',['i went to bed at','last night'],{open:1,h:'When → 一定要寫時間',tw:T('When did you eat dinner yesterday?','I ate dinner at … yesterday.',['i ate dinner at','yesterday'],{open:1})}),
+ T('Did your mom drop her phone yesterday? ( No )',"No, she didn't drop her phone yesterday.",['no',"she didn't drop|she did not drop",'her phone','yesterday'],{no:['dropped'],h:"didn't + 原形",tw:T('Did your dad drive a car to work yesterday? ( Yes )','Yes, he drove a car to work yesterday.',['yes','he drove','a car','to work','yesterday'])}),
+ T('What is a hammock?','It is a special kind of bed.',["it is|it's",'special kind of bed'],{tw:T('What did the Mayans use to make hammocks?','They used the bark from trees.',['they used','bark','trees'])}),
+ T('Who took hammocks to Europe?','Christopher Columbus took hammocks to Europe.',['christopher columbus took hammocks to europe'],{tw:T('Who used hammocks on ships?','The sailors used hammocks on ships.',['sailors used hammocks on ships'])}),
+ T('Are you going to play basketball with your friends tomorrow? ( No )',"No, I'm not going to play basketball with my friends tomorrow.",['no',"i'm not going to|i am not going to",'play basketball','with my friends','tomorrow'],{h:'your friends → my friends',tw:T('Is your sister going to buy a new backpack next week? ( No )',"No, she isn't going to buy a new backpack next week.",['no',"she isn't going to|she is not going to|she's not going to",'buy a new backpack','next week'])}),
+ T('What are you going to do at the beach? ( swim / ocean )',"I'm going to swim in the ocean at the beach.",["i'm going to|i am going to",'swim in the ocean'],{tw:T('What are you going to do at the station? ( take / train / Hsinchu )',"I'm going to take the train to Hsinchu.",["i'm going to|i am going to",'take the train to hsinchu'])}),
+ T('Is your father going to take the train to Taipei next week? ( Yes )','Yes, he is going to take the train to Taipei next week.',['yes',"he is going to|he's going to",'take the train to taipei','next week'],{tw:T('Are you and your friends going to swim in the ocean tomorrow? ( Yes )','Yes, we are going to swim in the ocean tomorrow.',['yes',"we are going to|we're going to",'swim in the ocean','tomorrow'])}),
+ T('My two cousins ___ (come) to visit me last Saturday. We ___ (have) a picnic in the park.','',null,{b:['came','had'],tw:T('I ___ (see) dolphins in the ocean. We ___ (take) a lot of photos.','',null,{b:['saw','took']})})]}};
+// lesson cards for each kind of mistake
+const CARD={
+ pron:{n:'人稱沒換',t:'問句的 you / your 是在問「你」,回答時要換成 I / my;自己寫問句時,I / my 要換成 you / your。',ex:['Did you drop <u>your</u> eraser? → Yes, I dropped <span class="v">my</span> eraser.','"No, <u>I</u> wasn\'t eating." → Were <span class="v">you</span> eating …?']},
+ be:{n:'漏掉 be 動詞',t:'進行式 = be 動詞 + 動詞ing,be 動詞不能省:I / he / she <b>was</b>,you / we / they <b>were</b>(現在式用 am / is / are)。',ex:['<span class="x">✗ Yes, they playing chess.</span>','<span class="v">✓ Yes, they were playing chess.</span>']},
+ tense:{n:'時態沒跟著問句',t:'問句用 Is / Are(現在)→ 回答用 is / are;問句用 Was / Were(過去)→ 回答用 was / were。now、at the moment = 現在。',ex:['Is the pilot flying now? → Yes, he <span class="v">is</span> flying now.','Were you sleeping at 7:00? → Yes, I <span class="v">was</span> sleeping.']},
+ aux:{n:'Do / Does / Did 後面要用原形',t:"don't / doesn't / didn't 和 Do / Does / Did 問句後面,動詞都用原形,不加 s、不加 ed。",ex:["<span class=\"x\">✗ didn't watched</span> → <span class=\"v\">✓ didn't watch</span>",'<span class="x">✗ Does Amy plays …?</span> → <span class="v">✓ Does Amy play …?</span>']},
+ third:{n:'he / she 肯定句動詞要加 s',t:'現在式肯定句,主詞是 he / she / 一個人名時,動詞加 s 或 es(never、usually 也一樣)。',ex:['She never <span class="v">watches</span> TV.','He usually <span class="v">plays</span> soccer.']},
+ past:{n:'要用過去式',t:'Did 問的(或有 yesterday、last …)→ 回答用過去式。不規則的要背:go→went、eat→ate、come→came、have→had、take→took、see→saw、drive→drove。',ex:['Did you go to the beach? → Yes, we <span class="v">went</span> to the beach.','drop → dropp<span class="v">ed</span>(要重複 p)']},
+ time:{n:'時間地點沒抄完整',t:'問句裡的時間和地點(at 4:00、last Saturday、at the park)回答時要整段抄下來,漏一段老師就扣分。',ex:['Was Leo riding at 4:00 yesterday afternoon? → Yes, he was riding … <span class="v">at 4:00 yesterday afternoon</span>.']},
+ cap:{n:'大寫和標點',t:'句子第一個字母大寫,最後要有句點;寫問句時最後是問號。',ex:['<span class="v">Y</span>es, she was reading<span class="v">.</span>','<span class="v">W</span>ere you eating breakfast<span class="v">?</span>']},
+ blank:{n:'空格填錯',t:'先看主詞是單數還是複數,再看時間是現在、過去還是習慣。',ex:['Is / Are = 現在進行;Was / Were = 過去進行;Do / Does = 習慣;Did = 過去']}};
+// ---------- index items ----------
+const ITEMS={}, ORDER={};
+for(const k in P){ORDER[k]=[];let n=0;P[k].items.forEach((it,i)=>{if(it.box){ORDER[k].push({box:it.box});return}n++;const id=k+n;it.id=id;it.part=k;it.n=n;ITEMS[id]=it;ORDER[k].push(id);if(it.tw){it.tw.id=id+'t';it.tw.part=k;it.tw.n=n;it.tw.twin=1;ITEMS[id+'t']=it.tw}})}
+const KEYS=Object.keys(P);
+// ---------- state ----------
+let st={};try{st=JSON.parse(localStorage.getItem('n7b-final-online2')||'{}')}catch(e){}
+st.a=st.a||{};st.book=st.book||{};st.err=st.err||{};st.score=st.score||{};st.tw=st.tw||{};
+const save=()=>{try{localStorage.setItem('n7b-final-online2',JSON.stringify(st))}catch(e){}};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+let cur='A';
+// ---------- helpers ----------
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>' '+s.toLowerCase().replace(/[’‘`]/g,"'").replace(/\s+/g,' ').trim()+' ';
+const rx=x=>new RegExp("(^|[^a-z0-9'])"+x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+"(?=$|[^a-z0-9'])");
+const has=(t,k)=>k.split('|').some(x=>{x=x.trim();return x==='?'?t.includes('?'):rx(x).test(t)});
+const words=s=>s.replace(/[’‘`]/g,"'").split(/\s+/).filter(Boolean);
+const bare=w=>w.toLowerCase().replace(/[^a-z0-9':]/g,'');
+const PRON=new Set(['i','my','me','mine','you','your','yours','we','our','us','he','his','him','she','her','hers','they','their','them','theirs']);
+const BE=new Set(['am','is','are','was','were',"i'm","he's","she's","we're","they're","you're","weren't","wasn't","isn't","aren't"]);
+const IRR={went:'go',ate:'eat',came:'come',had:'have',took:'take',saw:'see',drove:'drive',drew:'draw',slept:'sleep',bought:'buy',caught:'catch'};
+const AUXW=new Set(['do','does','did',"don't","doesn't","didn't",'not']);
+// red-pen word diff (LCS)
+function pen(mine,model){
+  const a=words(mine),b=words(model),A=a.map(bare),B=b.map(bare),n=a.length,m=b.length;
+  const L=Array.from({length:n+1},()=>new Array(m+1).fill(0));
+  for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)L[i][j]=A[i]===B[j]?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
+  const out=[];let i=0,j=0;
+  while(i<n||j<m){
+    if(i<n&&j<m&&A[i]===B[j]){const pa=a[i].replace(/[^.?!,]/g,''),pb=b[j].replace(/[^.?!,]/g,'');const ca=a[i].replace(/[.?!,]/g,''),cb=b[j].replace(/[.?!,]/g,'');out.push(ca!==cb?`<span class="sw"><del>${esc(a[i])}</del></span> <ins>${esc(b[j])}</ins>`:pa===pb?esc(a[i]):esc(a[i].replace(/[.?!,]/g,''))+(pa?`<del>${esc(pa)}</del>`:'')+(pb?`<ins>${esc(pb)}</ins>`:''));i++;j++}
+    else if(i<n&&j<m&&L[i][j]===L[i+1][j+1]){out.push(`<span class="sw"><del>${esc(a[i])}</del></span> <ins>${esc(b[j])}</ins>`);i++;j++}
+    else if(j<m&&(i>=n||L[i][j+1]>=L[i+1][j])){out.push(`<ins>${esc(b[j])}</ins>`);j++}
+    else{out.push(`<del>${esc(a[i])}</del>`);i++}
+  }
+  return out.join(' ');
+}
+// spot kinds of mistakes
+function kinds(it,raw){
+  const t=norm(raw), mod=norm(it.s), k=new Set();
+  const tw=words(t).map(bare), mw=words(mod).map(bare);
+  const pt=tw.filter(w=>PRON.has(w)), pm=mw.filter(w=>PRON.has(w));
+  if(pt.some(w=>!pm.includes(w))&&pm.some(w=>!pt.includes(w))) k.add('pron');
+  if(/(^|\s)(i|you|we|they|he|she|it)\s+(not\s+)?\w+ing\b/.test(t)&&!/\b(am|is|are|was|were)\s+(not\s+)?\w+ing\b/.test(t)) k.add('be');
+  const nowM=/\b(is|are|am|isn't|aren't|'m|'s|'re)\b/.test(mod)&&!/\b(was|were)\b/.test(mod), pastM=/\b(was|were|wasn't|weren't)\b/.test(mod);
+  if(nowM&&/\b(was|were|wasn't|weren't)\b/.test(t)) k.add('tense');
+  if(pastM&&/(^|\s)(is|are|am|isn't|aren't)\s/.test(t)) k.add('tense');
+  if(/\b(didn't|did not|doesn't|does not|don't|do not)\s+\w+(ed)\b/.test(t)) k.add('aux');
+  mw.forEach(w=>{ if(!w) return;
+    if(tw.includes(w+'s')||tw.includes(w+'es')){ if(/\b(does|did|do)\b/.test(mod)||/n't/.test(mod)) k.add('aux') }
+    if((w.endsWith('es')||w.endsWith('s'))&&!tw.includes(w)&&(tw.includes(w.replace(/es$/,''))||tw.includes(w.replace(/s$/,'')))&&/(he|she) (never|usually|always|rarely|sometimes)? ?\w+s\b/.test(mod)) k.add('third');
+    if(IRR[w]&&!tw.includes(w)&&tw.includes(IRR[w])) k.add('past');
+    if(w.endsWith('ed')&&!tw.includes(w)&&tw.includes(w.replace(/ed$/,''))&&!/did/.test(mod)) k.add('past');
+  });
+  (it.m||[]).forEach(key=>{ if(/(\d:\d\d|last |yesterday|tomorrow|next |this |at the |in the |after school|on (sat|sun|mon|tue|wed|thu|fri))/.test(key)&&!has(t,key)) k.add('time') });
+  const r=raw.trim(); if(r&&(!/^[A-Z]/.test(r)||!/[.?!]$/.test(r))) k.add('cap');
+  return [...k];
+}
+// frame hint: hide the words she needs to think about
+function frame(s){return words(s).map(w=>{const b=bare(w);return(PRON.has(b)||BE.has(b)||AUXW.has(b)||IRR[b]||/ing$|ed$/.test(b)&&b.length>4)?w.replace(/[A-Za-z']+/,'____'):w}).join(' ')}
+function say(text){try{const u=new SpeechSynthesisUtterance(text.replace(/…|\(.*?\)/g,''));u.lang='en-US';u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+// ---------- render ----------
+const ansOf=id=>st.a[id]||(st.a[id]={});
+function qHTML(id,num){
+  const it=ITEMS[id], v=ansOf(id); let bi=0;
+  const qt=esc(it.q).replace(/___/g,()=>{const j=bi++;return `<input class="bl" data-id="${id}" data-b="${j}" value="${esc((v.b||[])[j]||'')}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="blank ${j+1}">`});
+  const line=it.m?`<textarea class="ln" rows="1" data-id="${id}" spellcheck="false" autocapitalize="sentences" aria-label="answer ${num}">${esc(v.t||'')}</textarea>`:'';
+  const twin=!it.twin&&it.tw&&st.tw[id]?qHTML(id+'t',num):'';
+  return `<div class="q${it.twin?' twin':''}" id="q${id}">${it.twin?'<span class="tag">雙胞胎題:同樣句型再寫一次</span>':''}<div class="qt"><b>${it.twin?'':num+'.'}</b><span>${qt}</span></div>${line}
+   <div class="acts"><button class="sm" data-act="one" data-id="${id}">對這題答案</button>${it.s?`<button class="sm" data-act="say" data-id="${id}" hidden id="say${id}">🔊 聽正確答案</button>`:''}</div>
+   <div class="fb" id="fb${id}" hidden></div></div>${twin}`;
+}
+function render(){
+  const bookN=Object.keys(st.book).length;
+  document.getElementById('tabs').innerHTML=KEYS.map(k=>`<button data-k="${k}" class="${k===cur?'on':''}">Part ${k}${st.score[k]?`<span class="st">${esc(st.score[k])}</span>`:''}</button>`).join('')+
+    `<button data-k="book" class="${cur==='book'?'on':''}">錯題本<span class="st">${bookN}</span></button><button data-k="stat" class="${cur==='stat'?'on':''}">家長看</button>`;
+  const main=document.getElementById('part'), bar=document.getElementById('bar');
+  bar.hidden=cur==='stat';
+  document.getElementById('reset').hidden=cur==='book';
+  if(cur==='stat'){main.innerHTML=statHTML();return}
+  if(cur==='book'){
+    const ids=Object.keys(st.book).filter(id=>ITEMS[id]);
+    main.innerHTML='<h2>錯題本</h2><p class="rule">答錯過的題目都在這裡。改對就會拿掉;今天才錯的題目,今天改對後會留到明天再考一次,確定真的會了才拿掉。</p>'+
+      (ids.length?ids.map((id,i)=>{const b=st.book[id];return `<p class="when">Part ${ITEMS[id].part}・${b.d===today()?'今天加入':'加入日期 '+esc(b.d)}${b.fix?'・今天已改對,明天再考一次':''}</p>`+qHTML(id,i+1)}).join(''):'<p class="empty">目前沒有錯題,太棒了!</p>');
+  } else {
+    let n=0;
+    main.innerHTML=`<h2>Part ${cur}</h2><p class="inst">${esc(P[cur].t)}</p>`+ORDER[cur].map(x=>x.box?`<div class="box">${esc(x.box)}</div>`:qHTML(x,++n)).join('');
+  }
+  document.getElementById('score').textContent=cur!=='book'&&st.score[cur]?('上次:答對 '+st.score[cur]):'';
+  document.querySelectorAll('.ln').forEach(grow);
+}
+function grow(t){t.style.height='auto';t.style.height=Math.max(50,Math.ceil(t.scrollHeight/50)*50)+'px'}
+// ---------- grading ----------
+const answered=v=>((v.t||'').trim()!=='')||(v.b||[]).some(x=>(x||'').trim()!=='');
+function grade(id){
+  const it=ITEMS[id], v=ansOf(id), fb=document.getElementById('fb'+id); if(!fb) return null;
+  const badB=[]; (it.b||[]).forEach((ans,j)=>{ if(((v.b||[])[j]||'').trim().toLowerCase()!==ans) badB.push(j) });
+  const raw=(v.t||'').trim(), t=norm(raw), miss=[];
+  if(it.m){ it.m.forEach(k=>{ if(!has(t,k)) miss.push(k.split('|')[0]) }); (it.no||[]).forEach(k=>{ if(has(t,k)) miss.push('不要寫「'+k+'」') });
+    if(raw&&!/^[A-Z]/.test(raw)) miss.push('開頭大寫'); if(raw&&!/[.?!]$/.test(raw)) miss.push('結尾標點'); }
+  const good=!badB.length&&!miss.length&&(!it.m||raw);
+  const sayBtn=document.getElementById('say'+id);
+  if(good){
+    let h='<span class="mark">✓ 很好!</span>';
+    if(it.s&&!it.open) h+=`<div class="pen">${esc(raw)}</div>`;
+    if(it.open) h+='<br><small>這題每個人答案不同,句型對就好。參考:</small> <span class="model">'+esc(it.s)+'</span>';
+    if(v.tries) h+=`<br>改了 ${v.tries} 次終於對了,記住剛剛錯在哪裡喔!`;
+    fb.className='fb ok'; fb.innerHTML=h; fb.hidden=false; if(sayBtn) sayBtn.hidden=false;
+    const bk=st.book[id]; if(bk){ if(bk.d===today()&&!bk.fix){bk.fix=1} else if(bk.d!==today()) delete st.book[id] }
+    v.tries=0; save(); return true;
+  }
+  v.tries=(v.tries||0)+1;
+  const ks=it.m&&raw?kinds(it,raw):[]; if(badB.length) ks.unshift('blank');
+  // remember each kind of mistake once per question per day, for the parent view
+  v.seen=v.seen||{}; ks.forEach(k=>{ const key=k+today(); if(!v.seen[key]){v.seen[key]=1; st.err[k]=(st.err[k]||0)+1} });
+  if(!st.book[id]) st.book[id]={d:today()}; else if(st.book[id].fix){st.book[id].fix=0}
+  let h=`<span class="mark">✗ 再想想看(第 ${v.tries} 次)</span>`;
+  if(it.m&&!raw) h+=' <span class="miss">句子還沒寫</span>';
+  if(badB.length&&v.tries<3) h+=` <span class="miss">第 ${badB.map(j=>j+1).join('、')} 個空格不對</span>`;
+  const cards=ks.slice(0,2).map(k=>CARD[k]).map(c=>`<div class="card"><h4>📒 ${c.n}</h4><p>${c.t}</p>${c.ex.map(e=>`<p class="ex">${e}</p>`).join('')}</div>`).join('');
+  if(v.tries===1){
+    h+=cards||(it.h?`<div class="card"><h4>💡 提示</h4><p>${esc(it.h)}</p></div>`:`<div class="card"><h4>💡 提示</h4><p>再對照題目檢查一次:人稱、be 動詞、動詞形態、時間地點。</p></div>`);
+    if(it.m&&raw&&miss.length) h+=`<span class="miss">還差 ${miss.length} 個地方。</span>`;
+  } else if(v.tries===2){
+    if(it.s&&!it.open) h+=`<div class="card"><h4>💡 句子骨架,把空格補起來</h4><p class="frame">${esc(frame(it.s))}</p></div>`;
+    else if(it.h) h+=`<div class="card"><h4>💡 提示</h4><p>${esc(it.h)}</p></div>`;
+    if(it.b) h+=`<div class="card"><h4>💡 空格提示</h4><p>${CARD.blank.t}</p></div>`;
+    h+=cards;
+  } else {
+    if(it.b) h+=`<br>空格答案:<span class="model">${esc(it.b.join(' / '))}</span>`;
+    if(it.s&&raw&&!it.open) h+=`<div><small>紅筆批改:</small><div class="pen">${pen(raw,it.s)}</div></div>`;
+    if(it.s) h+=`正確答案:<span class="model">${esc(it.s)}</span>`;
+    if(it.open) h+='<br><small>這題每個人答案不同,對照句型就好。</small>';
+    h+=cards;
+    if(sayBtn) sayBtn.hidden=false;
+    if(!it.twin&&it.tw&&!st.tw[id]) h+=`<div class="acts" style="margin-left:0"><button class="sm" data-act="twin" data-id="${id}">✏️ 寫一題雙胞胎題</button></div>`;
+  }
+  fb.className='fb bad'; fb.innerHTML=h; fb.hidden=false; save(); return false;
+}
+function checkAll(){
+  const ids=cur==='book'?Object.keys(st.book).filter(id=>ITEMS[id]):ORDER[cur].filter(x=>typeof x==='string');
+  let ok=0,tot=0,skip=0;
+  ids.forEach(id=>{ if(!answered(ansOf(id))){skip++;return} tot++; if(grade(id)) ok++; });
+  const s=ok+' / '+tot;
+  document.getElementById('score').textContent=tot?('答對 '+s+(skip?`(還有 ${skip} 題沒寫)`:'')):'還沒有寫任何答案';
+  if(tot&&cur!=='book'){st.score[cur]=s;save();const b=document.querySelector(`.tabs button[data-k="${cur}"]`);if(b)b.innerHTML=`Part ${cur}<span class="st">${s}</span>`}
+}
+function statHTML(){
+  const ks=Object.keys(CARD), max=Math.max(1,...ks.map(k=>st.err[k]||0)), total=ks.reduce((a,k)=>a+(st.err[k]||0),0);
+  const rows=ks.filter(k=>st.err[k]).sort((a,b)=>st.err[b]-st.err[a]).map(k=>`<div class="row"><span>${CARD[k].n}</span><div class="track"><div class="fill" style="width:${(st.err[k]/max*100).toFixed(0)}%"></div></div><span class="num">${st.err[k]}</span></div>`).join('');
+  const sc=KEYS.map(k=>`Part ${k}:${st.score[k]?esc(st.score[k]):'還沒對答案'}`).join('　');
+  return `<div class="stat"><h2>家長看:蔚瑄的錯誤類型</h2><p class="rule">每題每天每種錯誤只算一次(同一題改好幾次不會重複算)。紀錄只存在這台平板上。</p>
+  ${total?rows:'<p class="empty">還沒有錯誤紀錄。</p>'}
+  <p><b>各大題最近一次分數</b><br>${sc}</p><p><b>錯題本目前</b> ${Object.keys(st.book).length} 題</p>
+  <div class="bar"><button class="btn ghost" id="clearStat">清除統計</button></div></div>`;
+}
+// ---------- events ----------
+document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cur=b.dataset.k;render();window.scrollTo({top:0})});
+const main=document.getElementById('part');
+main.addEventListener('input',e=>{const el=e.target,id=el.dataset.id;if(!id)return;const v=ansOf(id);
+  if(el.classList.contains('ln')){v.t=el.value;grow(el)}else{v.b=v.b||[];v.b[+el.dataset.b]=el.value} save()});
+let clr=false;
+main.addEventListener('click',e=>{
+  if(e.target.id==='clearStat'){ if(!clr){clr=true;e.target.textContent='確定清除?再按一次';setTimeout(()=>{clr=false;e.target.textContent='清除統計'},3000);return} st.err={};save();render();return }
+  const b=e.target.closest('[data-act]');if(!b)return;const id=b.dataset.id,it=ITEMS[id];
+  if(b.dataset.act==='one') grade(id);
+  if(b.dataset.act==='say') say(it.s||'');
+  if(b.dataset.act==='twin'){st.tw[id]=1;save();const box=document.getElementById('q'+id);box.insertAdjacentHTML('afterend',qHTML(id+'t',it.n));b.remove();const ta=document.querySelector(`#q${id}t .ln, #q${id}t .bl`);if(ta)ta.focus()}
+});
+document.getElementById('check').addEventListener('click',checkAll);
+let armed=false;const rb=document.getElementById('reset');
+rb.addEventListener('click',()=>{if(!armed){armed=true;rb.textContent='確定要清掉嗎?再按一次';setTimeout(()=>{armed=false;rb.textContent='這一大題重寫'},3000);return}
+  armed=false;rb.textContent='這一大題重寫';Object.keys(st.a).forEach(id=>{if(ITEMS[id]&&ITEMS[id].part===cur)delete st.a[id]});Object.keys(st.tw).forEach(id=>{if(ITEMS[id]&&ITEMS[id].part===cur)delete st.tw[id]});delete st.score[cur];save();render()});
+render();
+}
+</script></body></html>
