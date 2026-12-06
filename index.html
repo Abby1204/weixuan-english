@@ -508,6 +508,10 @@
   .spell-actions{ display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
 
   /* ---------- Result / editor overlay ---------- */
+  /* spelling lock: other tabs can't open 單字卡 / 補充資料 while a spelling round runs */
+  body.spell-locked .node.n1, body.spell-locked .node.n5{ opacity:.45; filter:grayscale(.6); }
+  body.spell-locked .node.n1 h3::after, body.spell-locked .node.n5 h3::after{ content:" 🔒"; }
+  #spellLockCover .result-card{ text-align:center; }
   .overlay{
     position:fixed; inset:0; background:rgba(20,26,20,.55);
     display:flex; align-items:center; justify-content:center; padding:20px; z-index:50;
@@ -831,6 +835,14 @@
 
 </div>
 
+<div class="overlay" id="spellLockCover" hidden style="z-index:60;">
+  <div class="result-card">
+    <div class="big-emoji">🔒</div>
+    <h2>拼字遊戲進行中</h2>
+    <p style="color:var(--ink-soft);margin:8px 0 16px;">另一個分頁正在玩拼字,單字卡和補充資料先鎖起來,拼完再來看喔!</p>
+    <button class="primary-btn" onclick="goHome()">回首頁</button>
+  </div>
+</div>
 <div class="overlay" id="resultOverlay" hidden>
   <div class="result-card">
     <div class="big-emoji" id="resultEmoji">🎉</div>
@@ -2011,6 +2023,52 @@ function saveEditor(){
   renderLessonGrid();
 }
 
+/* ================= SPELLING LOCK (across tabs on this device) =================
+   While a spelling round is on screen in one tab, every other tab of the app on the same
+   browser greys out 單字卡/補充資料 and covers them if already open. Shared through
+   localStorage ('storage' events reach the other tabs). Released when the round ends, the
+   tab leaves the spelling screen, or the tab closes (pagehide). Tablets freeze background
+   tabs, so the heartbeat can't be trusted to keep running while she peeks; instead a lock
+   only goes stale after SPELL_LOCK_TTL with no heartbeat, as a fail-safe for a crashed tab. */
+const SPELL_LOCK_KEY = 'vicky-spell-lock';
+const SPELL_LOCK_TTL = 20*60*1000;
+const TAB_ID = Math.random().toString(36).slice(2);
+let spellLockTimer = null;
+function readSpellLock(){ try{ return JSON.parse(localStorage.getItem(SPELL_LOCK_KEY) || 'null'); }catch(e){ return null; } }
+function spellLockedByOther(){
+  const l = readSpellLock();
+  return !!(l && l.tab !== TAB_ID && Date.now() - l.at < SPELL_LOCK_TTL);
+}
+function spellLockBeat(){ try{ localStorage.setItem(SPELL_LOCK_KEY, JSON.stringify({tab:TAB_ID, at:Date.now()})); }catch(e){} }
+function spellLockStart(){
+  spellLockBeat();
+  if(!spellLockTimer) spellLockTimer = setInterval(spellLockBeat, 30000);
+}
+function spellLockStop(){
+  if(spellLockTimer){ clearInterval(spellLockTimer); spellLockTimer = null; }
+  const l = readSpellLock();
+  if(l && l.tab === TAB_ID){ try{ localStorage.removeItem(SPELL_LOCK_KEY); }catch(e){} }
+}
+function applySpellLock(force){
+  const locked = spellLockedByOther();
+  document.body.classList.toggle('spell-locked', locked);
+  const onLockedScreen = !document.getElementById('screen-flash').hidden || !document.getElementById('screen-reference').hidden;
+  const cover = document.getElementById('spellLockCover');
+  cover.hidden = !(locked && (onLockedScreen || force));
+  if(!cover.hidden){
+    try{ speechSynthesis.cancel(); }catch(e){}
+    if(typeof flashAutoPlayOn !== 'undefined' && flashAutoPlayOn) stopFlashAuto();
+  }
+}
+window.addEventListener('storage', e=>{ if(e.key === SPELL_LOCK_KEY) applySpellLock(); });
+window.addEventListener('pagehide', spellLockStop);
+document.addEventListener('visibilitychange', ()=>{
+  if(document.hidden) return;
+  if(!document.getElementById('screen-spell').hidden && document.getElementById('resultOverlay').hidden) spellLockStart();
+  applySpellLock();
+});
+setInterval(applySpellLock, 5000);
+
 /* ================= NAV ================= */
 function goHome(){
   try{ speechSynthesis.cancel(); }catch(e){}
@@ -2025,8 +2083,11 @@ function showScreen(name){
   ['home','flash','quiz','spell','grammar','reference','sentence'].forEach(s=>{
     document.getElementById('screen-'+s).hidden = (s !== name);
   });
+  if(name === 'spell') spellLockStart(); else spellLockStop();
+  applySpellLock();
 }
 function openActivity(name){
+  if((name === 'flash' || name === 'reference') && spellLockedByOther()){ applySpellLock(true); return; }
   if(name === 'grammar'){ openGrammarMode(); return; }
   if(name === 'reference'){ openReference(); return; }
   if(name === 'sentence'){
@@ -2884,6 +2945,7 @@ function checkSpell(){
   document.getElementById('spellNextBtn').style.display = 'inline-flex';
 }
 function finishSpell(){
+  spellLockStop();
   showResult({
     emoji: spellScore===spellItems.length ? '🏆' : '🌟',
     title: spellScore===spellItems.length ? '全部拼對!你是拼字高手!' : '完成拼字挑戰!',

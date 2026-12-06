@@ -138,6 +138,13 @@ syncs to Supabase; the sixth (寫句子) is a standalone page:
 3. **拼字遊戲 Spelling** — three difficulties (basic: scrambled-letter tiles + Chinese
    hint; inter: A–Z keyboard + blank-count hint, no Chinese; exam: A–Z keyboard, no hints
    at all) plus the same count selector.
+   **Cross-tab lock** (Abby, 2026-12-06): while a spelling round is on screen in one tab,
+   every other tab of the app in the same browser greys out 單字卡/補充資料 and covers them
+   if already open (`spellLockStart/Stop`, `applySpellLock`, localStorage key
+   `vicky-spell-lock` + `storage` events). Released on round end, leaving the spell screen,
+   or tab close (`pagehide`); a 20-min no-heartbeat TTL is the fail-safe because tablets
+   freeze background tabs. Abby explicitly does **not** want any penalty for switching away
+   mid-question — only the other tabs are locked.
 4. **文法練習 Grammar** — question bank tagged by **both** `range` (`midterm`/`final`,
    matching her actual exam scope — she deliberately does *not* want per-lesson
    granularity here, only reviews grammar before big exams) and `type` (14 categories as of
