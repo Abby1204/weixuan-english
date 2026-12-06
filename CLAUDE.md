@@ -143,7 +143,12 @@ syncs to Supabase; the sixth (寫句子) is a standalone page:
    if already open (`spellLockStart/Stop`, `applySpellLock`, localStorage key
    `vicky-spell-lock` + `storage` events). Released on round end, leaving the spell screen,
    or tab close (`pagehide`); a 20-min no-heartbeat TTL is the fail-safe because tablets
-   freeze background tabs. Abby explicitly does **not** want any penalty for switching away
+   freeze background tabs. **Cross-browser/device** (Abby, 2026-12-06: Safari vs Chrome on
+   the same tablet): in 蔚瑄模式 the lock is also written to a separate Supabase row
+   `id='vicky-spell-lock'` (`data:{tab,at,active}`, via `fetch` keepalive so the release
+   survives tab close); other browsers check it before opening 單字卡/補充資料, via realtime
+   and a 15s poll. Parent-mode spelling never writes it. The lock cover has a 🔧 家長解鎖
+   (parent password) escape for a lock left by a crashed tab. Abby explicitly does **not** want any penalty for switching away
    mid-question — only the other tabs are locked.
 4. **文法練習 Grammar** — question bank tagged by **both** `range` (`midterm`/`final`,
    matching her actual exam scope — she deliberately does *not* want per-lesson
