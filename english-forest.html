@@ -836,8 +836,15 @@
   <div class="result-card">
     <div class="big-emoji">🔒</div>
     <h2>拼字遊戲進行中</h2>
-    <p style="color:var(--ink-soft);margin:8px 0 16px;">另一個分頁正在玩拼字,單字卡和補充資料先鎖起來,拼完再來看喔!</p>
+    <p style="color:var(--ink-soft);margin:8px 0 16px;">正在玩拼字(可能在另一個分頁、另一個瀏覽器或另一台裝置),單字卡和補充資料先鎖起來,拼完再來看喔!</p>
     <button class="primary-btn" onclick="goHome()">回首頁</button>
+    <div style="margin-top:14px;">
+      <button class="ghost-btn" style="font-size:12px;" onclick="document.getElementById('spellLockParent').hidden=false">🔧 家長解鎖</button>
+      <div id="spellLockParent" hidden style="margin-top:10px;"><div style="display:flex;gap:8px;justify-content:center;">
+        <input type="password" class="field-select" id="spellLockPw" placeholder="家長密碼" style="max-width:160px;">
+        <button class="primary-btn" onclick="parentUnlockSpell()">解鎖</button>
+      </div></div>
+    </div>
   </div>
 </div>
 <div class="overlay" id="resultOverlay" hidden>
@@ -2020,31 +2027,60 @@ function saveEditor(){
   renderLessonGrid();
 }
 
-/* ================= SPELLING LOCK (across tabs on this device) =================
-   While a spelling round is on screen in one tab, every other tab of the app on the same
-   browser greys out 單字卡/補充資料 and covers them if already open. Shared through
-   localStorage ('storage' events reach the other tabs). Released when the round ends, the
-   tab leaves the spelling screen, or the tab closes (pagehide). Tablets freeze background
-   tabs, so the heartbeat can't be trusted to keep running while she peeks; instead a lock
-   only goes stale after SPELL_LOCK_TTL with no heartbeat, as a fail-safe for a crashed tab. */
+/* ================= SPELLING LOCK =================
+   While a spelling round is on screen, 單字卡/補充資料 are greyed out everywhere else (and
+   covered if already open). Two layers:
+   1. Same browser: localStorage key 'vicky-spell-lock' + 'storage' events (instant, offline).
+   2. Any browser / any device: a separate Supabase row id 'vicky-spell-lock' in
+      english_progress, {tab, at, active}. Written only in 蔚瑄模式 (Abby's parent-mode
+      testing must not lock Vicky's tablet). Other tabs learn of it via realtime, a check
+      right before opening 單字卡/補充資料, and a 15s poll while one of those is on screen.
+      Writes use fetch(keepalive) so the release on tab close still gets out.
+   Released when the round ends, the tab leaves the spelling screen, or the tab closes.
+   Tablets freeze background tabs, so a heartbeat can't be trusted while she peeks; a lock
+   only goes stale after SPELL_LOCK_TTL without a beat. The lock cover has a 家長解鎖
+   (parent password) escape for a lock left behind by a crashed tab. */
 const SPELL_LOCK_KEY = 'vicky-spell-lock';
+const SPELL_LOCK_ROW = 'vicky-spell-lock';
 const SPELL_LOCK_TTL = 20*60*1000;
 const TAB_ID = Math.random().toString(36).slice(2);
-let spellLockTimer = null;
+let spellLockTimer = null, cloudSpellLock = null, ownCloudLock = false;
 function readSpellLock(){ try{ return JSON.parse(localStorage.getItem(SPELL_LOCK_KEY) || 'null'); }catch(e){ return null; } }
-function spellLockedByOther(){
-  const l = readSpellLock();
-  return !!(l && l.tab !== TAB_ID && Date.now() - l.at < SPELL_LOCK_TTL);
+function lockIsOthers(l){ return !!(l && l.active !== false && l.tab !== TAB_ID && Date.now() - (Number(l.at)||0) < SPELL_LOCK_TTL); }
+function spellLockedByOther(){ return lockIsOthers(readSpellLock()) || lockIsOthers(cloudSpellLock); }
+function cloudLockWrite(active){
+  try{
+    fetch(SUPABASE_URL + '/rest/v1/english_progress', {
+      method:'POST', keepalive:true,
+      headers:{ apikey:SUPABASE_ANON_KEY, Authorization:'Bearer ' + SUPABASE_ANON_KEY,
+                'Content-Type':'application/json', Prefer:'resolution=merge-duplicates,return=minimal' },
+      body: JSON.stringify({ id:SPELL_LOCK_ROW, data:{ tab:TAB_ID, at:Date.now(), active }, updated_at:new Date().toISOString() })
+    }).catch(()=>{});
+  }catch(e){}
 }
-function spellLockBeat(){ try{ localStorage.setItem(SPELL_LOCK_KEY, JSON.stringify({tab:TAB_ID, at:Date.now()})); }catch(e){} }
+async function fetchCloudLock(timeoutMs){
+  try{
+    const ctl = new AbortController(); const t = setTimeout(()=>ctl.abort(), timeoutMs || 2500);
+    const r = await fetch(SUPABASE_URL + '/rest/v1/english_progress?select=data&id=eq.' + SPELL_LOCK_ROW,
+      { headers:{ apikey:SUPABASE_ANON_KEY, Authorization:'Bearer ' + SUPABASE_ANON_KEY }, signal:ctl.signal });
+    clearTimeout(t);
+    if(r.ok){ const rows = await r.json(); cloudSpellLock = rows[0] ? rows[0].data : null; }
+  }catch(e){ /* offline: fall back to the same-browser lock */ }
+  return cloudSpellLock;
+}
+function spellLockBeat(){
+  try{ localStorage.setItem(SPELL_LOCK_KEY, JSON.stringify({tab:TAB_ID, at:Date.now()})); }catch(e){}
+  if(currentMode === 'vicky'){ ownCloudLock = true; cloudLockWrite(true); }
+}
 function spellLockStart(){
   spellLockBeat();
-  if(!spellLockTimer) spellLockTimer = setInterval(spellLockBeat, 30000);
+  if(!spellLockTimer) spellLockTimer = setInterval(spellLockBeat, 60000);
 }
 function spellLockStop(){
   if(spellLockTimer){ clearInterval(spellLockTimer); spellLockTimer = null; }
   const l = readSpellLock();
   if(l && l.tab === TAB_ID){ try{ localStorage.removeItem(SPELL_LOCK_KEY); }catch(e){} }
+  if(ownCloudLock){ ownCloudLock = false; cloudLockWrite(false); }
 }
 function applySpellLock(force){
   const locked = spellLockedByOther();
@@ -2057,14 +2093,34 @@ function applySpellLock(force){
     if(typeof flashAutoPlayOn !== 'undefined' && flashAutoPlayOn) stopFlashAuto();
   }
 }
+function parentUnlockSpell(){
+  const inp = document.getElementById('spellLockPw');
+  if(inp.value !== config.parentPassword){ inp.value = ''; inp.placeholder = '密碼不對'; return; }
+  inp.value = '';
+  try{ localStorage.removeItem(SPELL_LOCK_KEY); }catch(e){}
+  cloudSpellLock = null; cloudLockWrite(false);
+  document.getElementById('spellLockParent').hidden = true;
+  applySpellLock();
+}
 window.addEventListener('storage', e=>{ if(e.key === SPELL_LOCK_KEY) applySpellLock(); });
 window.addEventListener('pagehide', spellLockStop);
 document.addEventListener('visibilitychange', ()=>{
   if(document.hidden) return;
   if(!document.getElementById('screen-spell').hidden && document.getElementById('resultOverlay').hidden) spellLockStart();
-  applySpellLock();
+  fetchCloudLock().then(()=>applySpellLock());
 });
+try{
+  if(sb) sb.channel('spell_lock_changes')
+    .on('postgres_changes', {event:'*', schema:'public', table:'english_progress', filter:'id=eq.'+SPELL_LOCK_ROW}, (payload)=>{
+      if(payload.new && payload.new.data){ cloudSpellLock = payload.new.data; applySpellLock(); }
+    }).subscribe();
+}catch(e){}
+fetchCloudLock().then(()=>applySpellLock());
 setInterval(applySpellLock, 5000);
+setInterval(()=>{
+  const onLockedScreen = !document.getElementById('screen-flash').hidden || !document.getElementById('screen-reference').hidden;
+  if(onLockedScreen && !document.hidden) fetchCloudLock().then(()=>applySpellLock());
+}, 15000);
 
 /* ================= NAV ================= */
 function goHome(){
@@ -2083,8 +2139,12 @@ function showScreen(name){
   if(name === 'spell') spellLockStart(); else spellLockStop();
   applySpellLock();
 }
-function openActivity(name){
-  if((name === 'flash' || name === 'reference') && spellLockedByOther()){ applySpellLock(true); return; }
+function openActivity(name, lockChecked){
+  if((name === 'flash' || name === 'reference') && !lockChecked){
+    // ask the cloud first, so a round running in another browser or device also counts
+    fetchCloudLock(2000).then(()=>{ if(spellLockedByOther()) applySpellLock(true); else openActivity(name, true); });
+    return;
+  }
   if(name === 'grammar'){ openGrammarMode(); return; }
   if(name === 'reference'){ openReference(); return; }
   if(name === 'sentence'){
