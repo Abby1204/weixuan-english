@@ -4,6 +4,10 @@
 <title>期末練習 線上作答</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&family=Noto+Sans+TC:wght@400;700&display=swap">
 <style>
+  /* tablet: quick repeated taps (spelling letters, buttons) must not trigger double-tap zoom.
+     manipulation keeps scrolling and two-finger pinch zoom, only drops the double-tap zoom. */
+  html, body, button, input, textarea, a, [onclick]{ touch-action:manipulation; }
+  button{ -webkit-user-select:none; user-select:none; -webkit-tap-highlight-color:transparent; }
 [hidden]{display:none!important}
 /* VOICE: friendly, calm homework sheet for a 10-year-old; encouraging, never noisy.
    IDEA: the PGLS workbook page — ruled handwriting lines you write on, then the teacher's red pen.

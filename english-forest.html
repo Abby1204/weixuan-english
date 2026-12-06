@@ -1,6 +1,10 @@
 <title>蔚瑄的英語南瓜屋</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
 <style>
+  /* tablet: quick repeated taps (spelling letters, buttons) must not trigger double-tap zoom.
+     manipulation keeps scrolling and two-finger pinch zoom, only drops the double-tap zoom. */
+  html, body, button, input, textarea, a, [onclick]{ touch-action:manipulation; }
+  button{ -webkit-user-select:none; user-select:none; -webkit-tap-highlight-color:transparent; }
   /* 🎃 Halloween night palette (kid-friendly: pumpkin orange + candy purple, no blood red).
      Token names are kept from the old pink donut theme so the rest of the CSS doesn't change:
      --pink = pumpkin orange brand accent, --cream* = night-sky purples. */
@@ -530,7 +534,7 @@
   .field-label:first-of-type{ margin-top:0; }
   .field-select, .field-textarea{
     width:100%; border-radius:12px; border:1.5px solid var(--line);
-    background:var(--cream-2); color:var(--ink); font-family:inherit; font-size:14px;
+    background:var(--cream-2); color:var(--ink); font-family:inherit; font-size:16px; /* 16px+ stops iPad Safari zooming in when the field is tapped */
     padding:9px 10px;
   }
   .field-textarea{ resize:vertical; line-height:1.6; }
