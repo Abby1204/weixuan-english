@@ -492,6 +492,7 @@ let P={task:{n:20,diff:'hard'}, days:{}, w:{}}; let canSave=true;
 try{ const o=HOST?(INIT && !PARENT ? INIT.data : null):JSON.parse(localStorage.getItem(SAVE_KEY)||'null');
   if(o){ P=Object.assign(P,o); if(!o.task) P.task={n:20,diff:'hard'}; delete P.goal; if(o.dex) S.dex=o.dex; if(o.sinceRare) S.sinceRare=o.sinceRare; if(!HOST && o.stars) S.stars=o.stars; } }catch(e){ canSave=false; }
 if(HOST) S.stars=(INIT && !PARENT)?INIT.season:0;
+if(HOST && PARENT && INIT && INIT.task) P.task=Object.assign({},INIT.task);
 let persistT=null;
 function persist(){
   const keep=Object.keys(P.days).sort().slice(-40); const days={}; keep.forEach(k=>days[k]=P.days[k]); P.days=days;
@@ -516,7 +517,7 @@ function record(c,ok){
   if(c.kind==='word' && !c.hintOnly){ const st=P.w[c.w.en]||(P.w[c.w.en]=[0,0]); st[ok?0:1]++; }
   if(ok && c.kind==='word' && c.type!=='ghost' && S.diff===P.task.diff && !d.tw[c.w.en]){
     d.tw[c.w.en]=1; const k=taskDone();
-    if(!d.done && k>=P.task.n){ d.done=true; setTimeout(()=>{ document.getElementById('goalText').innerHTML=`今天在${DZ[P.task.diff]}模式答對了 <b>${k}</b> 個不同的單字!<br>可以拿給媽媽看 📸`; document.getElementById('ovGoal').classList.remove('hidden'); SFX.rare(); },1400); }
+    if(!d.done && k>=P.task.n){ d.done=true; showGoal(); }
     else if(!d.done) setTimeout(()=>say(`🎯 今日任務 ${k}/${P.task.n}`,'🦔',1800),2300);
   }
   persist(); hud();
@@ -555,13 +556,19 @@ function openParent(){ if(!parentOK) return askPw(openParent);
     <div class="row" style="justify-content:flex-start;margin-top:6px"><button class="chip btn" id="owlAgain">今天讓他再來一次</button><button class="chip btn" id="owlBack" ${P.owl.step?'':'disabled'}>任務退回一格</button></div>
     <p class="note">按了之後,下一位病人就是教授。</p></div>`;
   document.getElementById('ovParent').classList.remove('hidden');
-  document.getElementById('pMinus').onclick=()=>{ P.task.n=Math.max(5,P.task.n-5); recheck(); };
-  document.getElementById('pPlus').onclick=()=>{ P.task.n=Math.min(VOCAB.length,P.task.n+5); recheck(); };
+  document.getElementById('pMinus').onclick=()=>{ P.task.n=Math.max(5,P.task.n-5); taskChanged(); };
+  document.getElementById('pPlus').onclick=()=>{ P.task.n=Math.min(VOCAB.length,P.task.n+5); taskChanged(); };
   document.getElementById('owlAgain').onclick=()=>{ P.owl.day=''; S.owlTried=false; persist(); openParent(); };
   document.getElementById('owlBack').onclick=()=>{ if(P.owl.step>0){ P.owl.step--; P.owl.day=''; S.owlTried=false; if(P.owl.step<OWL_TASKS.length && owlPlush){ scene.remove(owlPlush); owlPlush=null; } persist(); openParent(); } };
-  b.querySelectorAll('[data-pd]').forEach(x=>x.onclick=()=>{ if(P.task.diff!==x.dataset.pd){ P.task.diff=x.dataset.pd; day().tw={}; } recheck(); });
+  b.querySelectorAll('[data-pd]').forEach(x=>x.onclick=()=>{ if(P.task.diff!==x.dataset.pd){ P.task.diff=x.dataset.pd; day().tw={}; } taskChanged(); });
 }
-function recheck(){ const d=day(); d.done=taskDone()>=P.task.n; persist(); hud(); introTask(); openParent(); }
+function taskChanged(){ P.task.at=Date.now(); hostPost({type:'clinic-task',task:Object.assign({},P.task)}); recheck(); }
+function recheck(noPanel){ const d=day(); const was=d.done; d.done=taskDone()>=P.task.n; persist(); hud(); introTask(); if(!noPanel) openParent();
+  if(d.done && !was && !PARENT) showGoal(); }
+function showGoal(){ const k=taskDone(); setTimeout(()=>{ document.getElementById('goalText').innerHTML=`今天在${DZ[P.task.diff]}模式答對了 <b>${k}</b> 個不同的單字!<br>可以拿給媽媽看 📸`; document.getElementById('ovGoal').classList.remove('hidden'); SFX.rare(); },1400); }
+/* task setting changed on another device / by the parent: newer stamp wins */
+hostListeners.push(d=>{ if(d.type!=='clinic-data' || !d.data || !d.data.task) return; const t=d.data.task;
+  if((t.at||0)<=(P.task.at||0)) return; if(t.diff!==P.task.diff) day().tw={}; P.task=Object.assign({},t); recheck(true); });
 function introTask(){ const el=document.getElementById('introTask'); if(!el) return; const d=day(); el.innerHTML=`🎯 <b>今日任務</b>:${taskLabel()}<br>目前 <b>${taskDone()}</b> / ${P.task.n} ${d.done?'✅ 完成!':''}`; const bt=document.getElementById('bTask'); if(bt) bt.textContent=`開始今日任務(${DZ[P.task.diff]})`; }
 function hud(){ document.getElementById('todayChip').textContent=`${taskDone()}/${P.task.n}`; introTask(); document.getElementById('stars').textContent=S.stars; document.getElementById('combo').textContent=S.combo; 
   document.getElementById('dexCount').textContent=dexN(); }

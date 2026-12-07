@@ -1310,6 +1310,7 @@ function applyCloudPayloadNow(remote, remoteAt){
   renderDailyBanner();
   renderBadgesRow();
   if(migrated) schedulePush();
+  if(save.clinic && save.clinic.task) clinicPost({type:'clinic-data', data:{task: save.clinic.task}});
 }
 /* First load after the season system shipped: start season 1 (Halloween) at the current total.
    finalRewardCelebrated is the OLD single-ladder flag — forced true so any not-yet-refreshed copy
@@ -3238,12 +3239,16 @@ window.addEventListener('message', ev=>{
      clinic-lock {on}        -> spelling lock while a word clinic round is on screen
      clinic-open {screen}    -> open our flashcards / reference (the usual lock check applies)
      clinic-pw {pw}          -> answer clinic-pw-result {ok} against config.parentPassword
+     clinic-task {task}      -> parent changed the daily task (password-checked in the clinic; any mode).
+                                Newest task.at wins; we answer / push clinic-data {data:{task}} whenever
+                                the cloud or this message brings a newer one, so an open clinic on another
+                                device picks it up instead of overwriting it with its old setting.
      clinic-home             -> back to the home screen */
 function clinicPost(msg){ const f = document.getElementById('clinicFrame'); if(f && f.contentWindow) f.contentWindow.postMessage(msg, '*'); }
 function clinicInitMsg(){
   const vicky = currentMode === 'vicky';
   return { type:'clinic-init', mode: vicky ? 'vicky' : 'parent', stars: save.stars, season: seasonStars(),
-    cap: config.grammarStarCap, data: vicky ? (save.clinic || null) : null,
+    cap: config.grammarStarCap, data: vicky ? (save.clinic || null) : null, task: (save.clinic && save.clinic.task) || null,
     vocab: lessonNumberList().map(n=>({l:n, words:getLessonWords(n)})).filter(x=>x.words.length), grammar: GRAMMAR, types: GRAMMAR_TYPES };
 }
 window.addEventListener('message', ev=>{
@@ -3258,7 +3263,14 @@ window.addEventListener('message', ev=>{
     clinicPost({type:'clinic-stars', mode: vicky ? 'vicky' : 'parent', stars: save.stars, season: seasonStars()});
     return;
   }
-  if(d.type === 'clinic-save'){ if(vicky && d.data && typeof d.data === 'object'){ save.clinic = d.data; saveSave(); } return; }
+  if(d.type === 'clinic-save'){ if(vicky && d.data && typeof d.data === 'object'){
+      const cur = save.clinic && save.clinic.task;
+      if(cur && (cur.at || 0) > ((d.data.task && d.data.task.at) || 0)){ d.data.task = cur; clinicPost({type:'clinic-data', data:{task: cur}}); }
+      save.clinic = d.data; saveSave(); } return; }
+  if(d.type === 'clinic-task'){ const t = d.task;
+    if(t && typeof t === 'object' && Number(t.n) > 0){ const cur = (save.clinic && save.clinic.task) || {};
+      if((t.at || 0) > (cur.at || 0)){ save.clinic = Object.assign({}, save.clinic || {}, {task: {n: Number(t.n), diff: t.diff, at: t.at}}); saveSave(); } }
+    return; }
   if(d.type === 'clinic-lock'){ if(d.on) spellLockStart(); else spellLockStop(); return; }
   if(d.type === 'clinic-open'){ if(d.screen === 'flash' || d.screen === 'reference') openActivity(d.screen); return; }
   if(d.type === 'clinic-pw'){ clinicPost({type:'clinic-pw-result', ok: d.pw === config.parentPassword}); return; }
