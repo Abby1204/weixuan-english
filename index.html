@@ -1453,6 +1453,9 @@ function chooseMode(mode){
   checkDailyStatus();
   refreshStatsBar();
   renderDailyBanner();
+  // an already-loaded clinic reloads itself when the mode in clinic-init differs from its own
+  const cf = document.getElementById('clinicFrame');
+  if(cf && cf.getAttribute('src')) clinicPost(clinicInitMsg());
 }
 function renderBadgesRow(){
   const el = document.getElementById('badgesRowText');
