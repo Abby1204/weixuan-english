@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>🏥 夜班診所 · 毛球英語診所</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --line:#15121d; --night:#141a33; --night2:#1d2547; --panel:#232c52; --mint:#5cc6b0; --mint-d:#2f9c87;
+  --sun:#ffd36e; --peach:#ff9d6e; --ok:#3fb56b; --coral:#f2766b; --ink:#f4f1ff; --muted:#a9a6c9; --glow:#b6ff6b;
+  --r-common:#c9c6d8; --r-rare:#5ad1ff; --r-epic:#c07bff; --r-legend:#ffc94a;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--night);color:var(--ink);font-family:"Noto Sans TC",system-ui,sans-serif;overflow:hidden}
+button{font-family:inherit;cursor:pointer;border:none}
+.app{display:flex;flex-direction:column;height:100%;height:100dvh}
+.F{font-family:"Fredoka","Noto Sans TC",sans-serif}
+.stroke{-webkit-text-stroke:5px var(--line);paint-order:stroke fill;color:#fff}
+
+.top{display:flex;align-items:center;gap:8px;padding:9px 12px;background:linear-gradient(180deg,#2c3870,#1f2858);box-shadow:0 3px 0 var(--line);z-index:5;flex-wrap:wrap}
+.brand{font-family:"Fredoka","Noto Sans TC";font-weight:700;font-size:21px;white-space:nowrap}
+.night{font-size:12px;font-weight:700;background:var(--peach);color:var(--line);border:2px solid var(--line);border-radius:99px;padding:2px 9px;margin-left:4px}
+.chips{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+.chip{background:#fff;color:var(--line);border:2.5px solid var(--line);box-shadow:0 3px 0 var(--line);border-radius:99px;padding:4px 10px;font-weight:700;font-size:14px;white-space:nowrap}
+.chip b{font-family:"Fredoka"}
+.chip.btn{background:var(--sun)}
+
+.stage{position:relative;flex:1;min-height:200px;overflow:hidden}
+.stage canvas{display:block;width:100%;height:100%}
+.toast{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:#fff;color:var(--line);border:2.5px solid var(--line);box-shadow:0 4px 0 var(--line);
+  border-radius:16px;padding:9px 14px;font-weight:700;display:flex;gap:8px;align-items:center;max-width:92%;font-size:15px;opacity:0;transition:opacity .3s,transform .3s;pointer-events:none;z-index:3}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(4px)}
+.toast .who{font-size:22px}
+.vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(5,6,18,.55));z-index:1}
+.glitch{position:absolute;inset:0;pointer-events:none;z-index:2;opacity:0;mix-blend-mode:screen;
+  background:repeating-linear-gradient(0deg,rgba(182,255,107,.12) 0 2px,transparent 2px 5px)}
+.glitch.on{animation:gl .6s steps(6) 1}
+@keyframes gl{0%{opacity:.9;transform:translateX(-6px)}30%{opacity:.5;transform:translateX(5px)}60%{opacity:.8;transform:translateX(-3px)}100%{opacity:0;transform:none}}
+
+.panel{background:var(--panel);border-top:3px solid var(--line);padding:12px 12px 14px;z-index:6;overflow:auto}
+.ptitle{display:flex;align-items:center;gap:8px;font-weight:900;font-size:15.5px;margin:0 2px 10px}
+.step{background:var(--mint);color:var(--line);border:2px solid var(--line);border-radius:99px;padding:1px 9px;font-size:12px;font-weight:700}
+.form{background:#fdfaf2;color:#2b2233;border:3px solid var(--line);box-shadow:0 4px 0 var(--line);border-radius:16px;padding:10px 12px;position:relative}
+.form .hd{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:#7a7088;font-weight:700;border-bottom:2px dashed #d8cfbf;padding-bottom:6px;margin-bottom:8px}
+.form .say{font-family:"Fredoka","Noto Sans TC";font-weight:600;font-size:19px;line-height:1.45;display:flex;gap:8px;align-items:flex-start}
+.form .say span{flex:1}
+.spk{flex:none;background:var(--sun);border:2.5px solid var(--line);border-radius:99px;width:38px;height:38px;font-size:17px;box-shadow:0 3px 0 var(--line)}
+mark{background:#2b2233;color:var(--glow);border-radius:6px;padding:0 5px}
+mark.good{background:#d7f5e1;color:#23874a}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.big{border:3px solid var(--line);box-shadow:0 5px 0 var(--line);border-radius:18px;padding:12px 8px;font-family:"Fredoka","Noto Sans TC";font-weight:700;font-size:19px;color:#fff;
+  -webkit-text-stroke:4px var(--line);paint-order:stroke fill;min-height:58px}
+.big:active{transform:translateY(3px);box-shadow:0 2px 0 var(--line)}
+.big small{display:block;-webkit-text-stroke:0;font-family:"Noto Sans TC";font-size:11.5px;font-weight:700;color:var(--line);opacity:.75;margin-top:2px}
+.admit{background:linear-gradient(180deg,#8ff0b2,#3fb56b)}
+.shut{background:linear-gradient(180deg,#b3b9cf,#6d7592)}
+.cam{background:linear-gradient(180deg,#7fe0ff,#3a8fd8);width:100%;margin-top:10px;font-size:17px;min-height:50px}
+.cam:disabled{opacity:.55}
+.next{background:linear-gradient(180deg,#ffc36b,#ff9d4d);width:100%;margin-top:10px}
+.meds{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.med{background:linear-gradient(180deg,#9be7d6,#5cc6b0);border:3px solid var(--line);box-shadow:0 4px 0 var(--line);border-radius:16px;padding:9px 6px;
+  font-family:"Fredoka","Noto Sans TC";font-weight:700;font-size:19px;color:#fff;-webkit-text-stroke:4px var(--line);paint-order:stroke fill;min-height:52px}
+.med.no{background:#4a5175;color:#8e93ad;-webkit-text-stroke:0;text-decoration:line-through;box-shadow:0 2px 0 var(--line)}
+.med.yes{background:linear-gradient(180deg,#a8f0bf,#3fb56b)}
+.explain{margin-top:10px;background:#1a2142;border:2px dashed #46507e;border-radius:14px;padding:9px 12px;font-size:14.5px;line-height:1.55}
+.outcome{margin-top:10px;border-radius:14px;padding:9px 12px;font-weight:700;font-size:15px;border:2.5px solid var(--line)}
+.outcome.good{background:#d9f7e4;color:#1d6b3d}.outcome.bad{background:#2b2233;color:var(--glow)}
+
+.ov{position:fixed;inset:0;background:rgba(5,6,18,.6);display:flex;align-items:center;justify-content:center;z-index:20;padding:14px}
+.ov.hidden{display:none}
+.box{background:#fdfaf2;color:#2b2233;border:3px solid var(--line);box-shadow:0 8px 0 var(--line);border-radius:24px;padding:20px 18px;max-width:560px;width:100%;max-height:92vh;overflow:auto}
+.box h2{font-family:"Fredoka","Noto Sans TC";margin:0 0 6px;font-size:25px;color:#fff;-webkit-text-stroke:6px var(--line);paint-order:stroke fill}
+.box p{margin:6px 0;line-height:1.6}
+.note{font-size:12px;color:#7a7088;margin-top:10px}
+.dex{display:grid;grid-template-columns:auto repeat(4,1fr);gap:5px;margin-top:10px;font-size:13px;align-items:center}
+.dex .h{font-weight:900;text-align:center;font-size:12px;padding:4px 2px;border-radius:8px;border:2px solid var(--line)}
+.dex .sp{font-weight:700;white-space:nowrap;padding-right:4px}
+.dex .c{height:42px;border-radius:10px;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;background:#e7e2ef;color:#9a92a8}
+.dex .c.got{color:var(--line)}
+.odds{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;font-size:12.5px;font-weight:700}
+.odds span{border:2px solid var(--line);border-radius:99px;padding:2px 9px}
+.rcard{text-align:center}
+.rcard .badge{display:inline-block;border:3px solid var(--line);border-radius:99px;padding:3px 14px;font-weight:900;font-size:16px;margin:4px 0 8px}
+.rcard .nm{font-family:"Fredoka","Noto Sans TC";font-size:26px;font-weight:700}
+.pop{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%) scale(.6);font-family:"Fredoka";font-weight:700;font-size:44px;color:var(--sun);
+  -webkit-text-stroke:6px var(--line);paint-order:stroke fill;opacity:0;pointer-events:none;z-index:30;transition:all .5s}
+.pop.show{opacity:1;transform:translate(-50%,-80%) scale(1)}
+
+
+.pick{display:grid;gap:10px;margin:12px 0 4px}
+.rules{border:2.5px dashed var(--line);border-radius:14px;padding:6px 10px;margin:6px 0}.rules summary{font-weight:900;cursor:pointer}
+.study{background:#e3f6ff;margin-top:10px}.stiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tile2{border:3px solid var(--line);box-shadow:0 4px 0 var(--line);border-radius:16px;background:#fff;font-weight:900;font-size:15px;padding:8px 4px;color:var(--line);font-family:"Noto Sans TC"}
+.tile2 span{display:block;font-size:30px}.tile2:disabled{opacity:.4;filter:grayscale(1)}
+.evg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.evc{border:2.5px solid var(--line);border-radius:14px;padding:8px;background:#eee;font-size:13px;opacity:.7}.evc.got{background:#fff;opacity:1}
+.evc .ei{font-size:26px;display:inline-block;border-radius:10px;padding:0 6px;margin-bottom:2px}.evc .et{font-size:12px;color:#5a5068;margin-top:4px;line-height:1.45}
+.meds.owl .med{font-size:16px;-webkit-text-stroke:3px var(--line)}
+.scopebtn{font-size:12px;padding:2px 8px;margin-left:6px;vertical-align:middle}
+.lockmsg{font-weight:700;font-size:13px;color:#a33}
+.ov.wide .box{max-width:760px}
+.fc{border:3px solid var(--line);border-radius:20px;background:#fff;box-shadow:0 5px 0 var(--line);padding:22px 12px;text-align:center;margin:10px 0}
+.fc .en{font-family:"Fredoka";font-size:44px;font-weight:700;line-height:1.1;word-break:break-word}.fc .zh{font-size:22px;font-weight:700;color:#5a5068;margin-top:6px}
+.fc .ls{font-size:12px;color:#7a7088}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center}
+.lchip{border:2px solid var(--line);border-radius:99px;background:#fff;padding:3px 10px;font-weight:700;font-size:13px}.lchip.on{background:var(--mint);color:#fff}
+.rg{border:2.5px solid var(--line);border-radius:14px;padding:8px 10px;margin:8px 0;background:#fff}.rg h3{margin:0 0 6px;font-size:15px}
+.wl{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.wi{display:flex;align-items:center;gap:6px;border:2px solid var(--line);border-radius:10px;padding:4px 6px;font-size:14px;background:#fdfaf2}
+.wi b{font-family:"Fredoka"}.wi .s{margin-left:auto;border:2px solid var(--line);border-radius:99px;background:var(--sun);width:30px;height:30px;flex:none}
+.door{border:3px solid var(--line);border-radius:18px;padding:10px;background:#efe9ff;display:grid;gap:8px}
+.door .dt{font-weight:900;font-size:17px}.door .dt small{font-weight:700;font-size:12px;color:#7a7088;margin-left:4px}
+.lvl{background:linear-gradient(180deg,#9be7d6,#5cc6b0);font-size:18px;min-height:52px}
+.lvl.hard{background:linear-gradient(180deg,#ff8f8f,#d84a5b)}
+.wcard{margin-top:8px;border:3px dashed #cbbfa8;border-radius:14px;padding:10px;text-align:center;background:#fff}
+.wcard .en{font-family:"Fredoka","Noto Sans TC";font-size:34px;font-weight:700;letter-spacing:1px;color:#2b2233}
+.wcard .zh{font-size:20px;font-weight:700;color:#5b5068;margin-top:2px}
+.wcard.bad{border-color:#d84a5b}.wcard.good{border-color:#3fb56b;background:#eefaf2}
+.med.zh{-webkit-text-stroke:0;color:#123;font-size:18px}
+.typed{margin:10px 0 4px;min-height:52px;display:flex;gap:5px;justify-content:center;flex-wrap:wrap;align-items:center;font-family:"Fredoka";font-size:28px;font-weight:700;color:#fff}
+.typed .slot{width:34px;height:44px;border-bottom:4px solid #9be7d6;display:flex;align-items:flex-end;justify-content:center;line-height:1}
+.typed .gap{width:16px}.caret{color:var(--sun);animation:bl 1s steps(2) infinite}@keyframes bl{50%{opacity:0}}
+.tiles{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin:8px 0}
+.tile{width:46px;height:50px;border:3px solid var(--line);border-radius:12px;background:#fdfaf2;box-shadow:0 4px 0 var(--line);font-family:"Fredoka";font-size:24px;font-weight:700;color:#2b2233}
+.tile.used{opacity:.25;box-shadow:none}
+.kb{display:grid;gap:6px;margin-top:6px}.kr{display:flex;gap:5px;justify-content:center;margin-top:6px}
+.key{flex:1;max-width:44px;height:46px;border:2.5px solid var(--line);border-radius:10px;background:#fdfaf2;box-shadow:0 3px 0 var(--line);font-family:"Fredoka";font-size:20px;font-weight:700;color:#2b2233}
+.key.wide{max-width:none;flex:2;font-family:"Noto Sans TC";font-size:16px}.key.go{background:var(--sun)}
+@media (orientation:portrait){.stage{flex:0 0 50vh;flex:0 0 50dvh}.panel{flex:1}}
+@media (min-width:900px) and (orientation:landscape){
+  .app{display:grid;grid-template-columns:1fr 420px;grid-template-rows:auto 1fr}
+  .top{grid-column:1 / 3}.stage{grid-column:1}.panel{grid-column:2;border-top:0;border-left:3px solid var(--line)}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top">
+    <button class="chip btn" id="btnApp" hidden>← 首頁</button><div class="brand stroke">🐾 毛球英語診所</div><span class="night" id="modeTag" style="background:#9be7d6">候診室</span>
+    <div class="chips">
+            <span class="chip">⭐ <b id="stars">0</b></span>
+      <span class="chip">🔥 <b id="combo">0</b></span>
+      <button class="chip btn" id="btnToday" style="background:#ffd1e8">🎯 今日 <b id="todayChip">0/20</b></button>
+      <button class="chip btn" id="btnHome" style="background:#9be7d6">🏠 候診室</button>
+      <button class="chip btn" id="btnDex">📖 圖鑑 <b id="dexCount">0</b>/48</button>
+    </div>
+  </div>
+  <div class="stage" id="stage">
+    <div class="vignette"></div><div class="glitch" id="glitch"></div>
+    <div class="toast" id="toast"><span class="who">🦔</span><span id="toastText"></span></div>
+  </div>
+  <div class="panel" id="panel"></div>
+</div>
+
+<div class="ov" id="ovIntro">
+  <div class="box">
+    <h2>🌙 夜班開始了</h2>
+    <details class="rules"><summary>📜 玩法說明</summary><p>我是護理師<b>栗子</b> 🦔。晚上的毛球診所會混進<b>「異常病人」</b>,看起來跟一般動物一樣,但<b>英文是錯的</b>。英文正確 → ✅ <b>收治</b>;有錯 → 🚪 <b>拉下鐵捲門</b>,改對後收進<b>變異圖鑑</b>。</p>
+    <p>異常有四種:👄 大嘴(普通)、🕳️ 空洞眼(稀有)、👁️ 多眼(史詩)、⬛ 黑框臉(傳說)。放錯了 combo 會歸零,答錯的題目會變成 👻 小幽靈回來複習。可以一直看診,隨時按 🏠 候診室 換門診。</p></details>
+    <div id="introTask" style="background:#ffd1e8;border:2.5px solid var(--line);border-radius:16px;padding:10px 12px;margin:8px 0"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px"><button class="big lvl" id="bTask" style="flex:1 1 200px">開始今日任務</button><button class="big lvl" id="bParent" style="flex:0 1 160px;background:#fff">👩 家長設定</button></div>
+    <div class="pick">
+      <div class="door"><div class="dt">🩺 單字門診 <small id="wScope"></small> <button class="chip btn scopebtn" data-scope="word">📚 選課</button></div>
+        <button class="big lvl" data-start="word" data-diff="easy">簡單<small>中文配錯了嗎?矯正:選中文</small></button>
+        <button class="big lvl" data-start="word" data-diff="normal">普通<small>拼字錯了嗎?矯正:字母方塊</small></button>
+        <button class="big lvl hard" data-start="word" data-diff="hard">困難<small>拼字錯了嗎?矯正:聽音打字,沒提示</small></button></div>
+      <div class="door"><div class="dt">💊 文法門診 <small id="gScope"></small> <button class="chip btn scopebtn" data-scope="grammar">📚 選範圍</button></div>
+        <button class="big lvl" data-start="grammar">開始值班<small>句子的文法對嗎?矯正:選對的字</small></button></div>
+    </div>
+    <div class="door study"><div class="dt">🗂️ 自己複習 <small>不算分,看門診時不能開</small></div>
+      <div class="stiles">
+        <button class="tile2" id="tFlash"><span>📇</span>單字卡</button>
+        <button class="tile2" id="tRef"><span>📋</span>補充資料</button>
+        <button class="tile2" id="tDex"><span>📖</span>圖鑑</button>
+      </div><div class="lockmsg" id="lockMsg" hidden>🔒 另一個分頁正在看單字門診,先把那邊看完喔</div></div>
+    <p class="note">「答對」= 第一次就判斷對、或在看到答案前改對;看了監視器的那題不算。<span id="saveNote"></span>有音效,建議開聲音。</p>
+  </div>
+</div>
+<div class="ov hidden wide" id="ovFlash"><div class="box"><h2>📇 單字卡</h2><div id="flashBody"></div><button class="big next" data-close>回候診室</button></div></div>
+<div class="ov hidden wide" id="ovRef"><div class="box"><h2>📋 補充資料</h2><div id="refBody"></div><button class="big next" data-close>回候診室</button></div></div>
+<div class="ov hidden" id="ovScope"><div class="box"><h2 id="scopeTitle">📚 選範圍</h2><div id="scopeBody"></div><button class="big next" data-close>好了</button></div></div>
+<div class="ov hidden" id="ovPw" style="z-index:40"><div class="box"><h2>👩 家長密碼</h2><p>請輸入首頁「家長模式」用的那組密碼。</p>
+  <input id="pwIn" type="password" inputmode="numeric" style="font-size:20px;padding:8px 12px;border:2.5px solid var(--line);border-radius:12px;width:100%">
+  <p id="pwMsg" class="note"></p><div class="row"><button class="chip btn" id="pwCancel">取消</button><button class="chip btn" id="pwOk" style="background:#7fdc8a">確定</button></div></div></div>
+<div class="ov hidden" id="ovToday"><div class="box"><h2>🎯 今日任務</h2><div id="todayBody"></div><button class="big next" data-close>關閉</button></div></div>
+<div class="ov hidden" id="ovGoal"><div class="box rcard"><h2>🎉 今日任務完成!</h2><p id="goalText"></p><p style="font-size:44px;margin:6px 0">🏆🦔</p><button class="big next" data-close>繼續值班</button></div></div>
+<div class="ov hidden" id="ovParent" style="z-index:30"><div class="box"><h2>👩 家長設定</h2><div id="parentBody"></div><button class="big next" data-close>完成</button></div></div>
+<div class="ov hidden" id="ovDex"><div class="box"><h2>📖 變異圖鑑</h2><div id="dexBody"></div><button class="big next" data-close>關閉</button></div></div>
+<div class="ov hidden" id="ovCatch"><div class="box rcard" id="catchBody"></div></div>
+<div class="pop" id="pop">+1 ⭐</div>
+
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
+</script>
+<script type="module">
+import * as THREE from 'three';
+/* ---------- host (the main app) + content ---------- */
+const HOST=(window.parent && window.parent!==window)?window.parent:null;
+function hostPost(m){ if(HOST) try{ HOST.postMessage(m,'*'); }catch(e){} }
+const hostListeners=[];
+window.addEventListener('message',e=>{ if(!HOST || e.source!==HOST || !e.data) return; hostListeners.forEach(f=>f(e.data)); });
+const INIT=await new Promise(res=>{ if(!HOST) return res(null); let done=false;
+  hostListeners.push(d=>{ if(d.type==='clinic-init' && !done){ done=true; res(d); } });
+  hostPost({type:'clinic-hello'}); setTimeout(()=>{ if(!done){ done=true; res(null); } },3000); });
+const PARENT=!!(INIT && INIT.mode==='parent');
+const CAP=(INIT && INIT.cap)||3;
+async function getJSON(u){ const r=await fetch(u,{cache:'no-cache'}); return r.json(); }
+let ALLV, GQ, GTYPES, REF;
+if(INIT && INIT.vocab){ ALLV=INIT.vocab.flatMap(x=>x.words.map(w=>({en:w.en,zh:w.zh,l:+x.l}))); GQ=INIT.grammar||[]; GTYPES=INIT.types||[]; }
+else { const v=await getJSON('vocab.json'); const ex=new Set((v.excludedLessons||[]).map(Number));
+  ALLV=Object.entries(v.lessons).filter(([l])=>!ex.has(+l)).flatMap(([l,ws])=>ws.map(w=>({en:w.en,zh:w.zh,l:+l})));
+  const g=await getJSON('grammar.json'); GQ=g.questions; GTYPES=g.types; }
+try{ REF=await getJSON('reference.json'); }catch(e){ REF={decks:[]}; }
+let QUESTIONS=GQ.slice();
+const KINDS = ['cat','dog','bear','pig','duck','frog','mouse','penguin','fox','panda','sheep','koala'];
+const KIND_ZH = {cat:'小貓',dog:'小狗',bear:'小熊',pig:'小豬',duck:'小鴨',frog:'青蛙',mouse:'小鼠',penguin:'企鵝',fox:'狐狸',panda:'熊貓',sheep:'小羊',koala:'無尾熊'};
+const KIND_COL = {cat:'#6fc3ff',dog:'#ffad4d',bear:'#b98cff',pig:'#ff95c2',duck:'#ffe066',frog:'#86e07c',mouse:'#e9e4dc',penguin:'#4a5a86',fox:'#ff8a4c',panda:'#f6f6f2',sheep:'#fff4d6',koala:'#a7adc2'};
+// rarity == anomaly type
+const RAR = [
+  {key:'mouth',  zh:'普通', form:'大嘴',  w:60, col:'var(--r-common)'},
+  {key:'hollow', zh:'稀有', form:'空洞眼', w:25, col:'var(--r-rare)'},
+  {key:'multi',  zh:'史詩', form:'多眼',  w:12, col:'var(--r-epic)'},
+  {key:'box',    zh:'傳說', form:'黑框臉', w:3,  col:'var(--r-legend)'}];
+const S = { stars:0, combo:0, night:1, pcount:0, hearts:3, sinceRare:0, dex:{}, ghosts:[], sinceGhost:0, phase:'wait', cur:null, tries:0, busy:false, hint:false };
+window.__S=S;
+
+/* ---------- audio (synthesised, no files) ---------- */
+let AC=null;
+function ac(){ if(!AC){ try{ AC=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } if(AC && AC.state==='suspended') AC.resume(); return AC; }
+function noiseBuf(a,dur){ const b=a.createBuffer(1,a.sampleRate*dur,a.sampleRate); const d=b.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1; return b; }
+const SFX = {
+  // "mutation" sting for a wrong answer: radio static + a detuned, wobbling, falling tone
+  mutate(){ const a=ac(); if(!a) return; const t=a.currentTime;
+    const out=a.createGain(); out.gain.setValueAtTime(0.0001,t); out.gain.exponentialRampToValueAtTime(0.35,t+0.03); out.gain.exponentialRampToValueAtTime(0.0001,t+0.9); out.connect(a.destination);
+    const n=a.createBufferSource(); n.buffer=noiseBuf(a,0.9); const bp=a.createBiquadFilter(); bp.type='bandpass'; bp.frequency.setValueAtTime(1800,t); bp.frequency.exponentialRampToValueAtTime(300,t+0.8); bp.Q.value=3;
+    const ng=a.createGain(); ng.gain.value=0.5; n.connect(bp).connect(ng).connect(out); n.start(t); n.stop(t+0.9);
+    [0,7].forEach(det=>{ const o=a.createOscillator(); o.type='sawtooth'; o.frequency.setValueAtTime(330+det,t); o.frequency.exponentialRampToValueAtTime(70+det,t+0.85);
+      const lfo=a.createOscillator(); lfo.frequency.value=14; const lg=a.createGain(); lg.gain.value=40; lfo.connect(lg).connect(o.frequency);
+      const lp=a.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=1200; const og=a.createGain(); og.gain.value=0.18;
+      o.connect(lp).connect(og).connect(out); o.start(t); lfo.start(t); o.stop(t+0.9); lfo.stop(t+0.9); }); },
+  chime(){ const a=ac(); if(!a) return; const t=a.currentTime;
+    [660,880,1320].forEach((f,i)=>{ const o=a.createOscillator(); o.type='triangle'; o.frequency.value=f; const g=a.createGain();
+      g.gain.setValueAtTime(0.0001,t+i*0.09); g.gain.exponentialRampToValueAtTime(0.22,t+i*0.09+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+i*0.09+0.5);
+      o.connect(g).connect(a.destination); o.start(t+i*0.09); o.stop(t+i*0.09+0.55); }); },
+  shutter(){ const a=ac(); if(!a) return; const t=a.currentTime;
+    const n=a.createBufferSource(); n.buffer=noiseBuf(a,0.7); const lp=a.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=700;
+    const am=a.createGain(); am.gain.value=0; const lfo=a.createOscillator(); lfo.type='square'; lfo.frequency.value=22; const lg=a.createGain(); lg.gain.value=0.25; lfo.connect(lg).connect(am.gain);
+    const g=a.createGain(); g.gain.setValueAtTime(0.5,t); g.gain.setValueAtTime(0.5,t+0.5); g.gain.exponentialRampToValueAtTime(0.0001,t+0.7);
+    n.connect(lp).connect(am).connect(g).connect(a.destination); n.start(t); lfo.start(t); n.stop(t+0.7); lfo.stop(t+0.7);
+    const o=a.createOscillator(); o.type='sine'; o.frequency.setValueAtTime(90,t+0.5); o.frequency.exponentialRampToValueAtTime(40,t+0.7); const og=a.createGain(); og.gain.setValueAtTime(0.5,t+0.5); og.gain.exponentialRampToValueAtTime(0.0001,t+0.75); o.connect(og).connect(a.destination); o.start(t+0.5); o.stop(t+0.76); },
+  bell(){ const a=ac(); if(!a) return; const t=a.currentTime; [1760,2637].forEach(f=>{ const o=a.createOscillator(); o.frequency.value=f; const g=a.createGain(); g.gain.setValueAtTime(0.15,t); g.gain.exponentialRampToValueAtTime(0.0001,t+0.8); o.connect(g).connect(a.destination); o.start(t); o.stop(t+0.8); }); },
+  rare(){ const a=ac(); if(!a) return; const t=a.currentTime; [523,659,784,1047,1319].forEach((f,i)=>{ const o=a.createOscillator(); o.type='square'; o.frequency.value=f; const g=a.createGain(); const s=t+i*0.08;
+    g.gain.setValueAtTime(0.0001,s); g.gain.exponentialRampToValueAtTime(0.08,s+0.02); g.gain.exponentialRampToValueAtTime(0.0001,s+0.4); o.connect(g).connect(a.destination); o.start(s); o.stop(s+0.42); }); }
+};
+function speak(text){ if(!('speechSynthesis' in window)) return; speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(text); u.lang='en-US'; u.rate=0.9; speechSynthesis.speak(u); }
+
+/* ---------- three.js ---------- */
+const stageEl=document.getElementById('stage');
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputColorSpace=THREE.SRGBColorSpace; renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.05;
+stageEl.prepend(renderer.domElement);
+const scene=new THREE.Scene();
+scene.background=new THREE.Color('#0c1024'); scene.fog=new THREE.Fog('#0c1024',9,22);
+const camera=new THREE.PerspectiveCamera(44,1,0.1,60);
+const camTarget=new THREE.Vector3(0.3,2.1,0); camera.layers.enable(2); camera.layers.enable(3);
+
+const mats={};
+function M(color){ if(!mats[color]) mats[color]=new THREE.MeshStandardMaterial({color,roughness:.6,metalness:0}); return mats[color]; }
+function mesh(geo,color,opts={}){ const m=new THREE.Mesh(geo,M(color)); m.castShadow=opts.shadow!==false; m.receiveShadow=opts.receive!==false; return m; }
+const sph=(r,ws=28)=>new THREE.SphereGeometry(r,ws,Math.round(ws*.75));
+const rbox=(w,h,d)=>new THREE.BoxGeometry(w,h,d);
+function block(w,h,d,color,x,y,z,opts){ const b=mesh(rbox(w,h,d),color,opts); b.position.set(x,y,z); scene.add(b); return b; }
+function glowBox(w,h,d,color,x,y,z,intensity=1.6){ const b=new THREE.Mesh(rbox(w,h,d),new THREE.MeshStandardMaterial({color,emissive:color,emissiveIntensity:intensity})); b.position.set(x,y,z); scene.add(b); return b; }
+function canvasTex(w,h,draw){ const c=document.createElement('canvas'); c.width=w; c.height=h; const g=c.getContext('2d'); draw(g,w,h); const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return t; }
+
+/* lights: dim night + humming fluorescent tubes */
+scene.add(new THREE.HemisphereLight('#7f8fd6','#1a1426',0.55));
+const moon=new THREE.DirectionalLight('#9fb4ff',0.5); moon.position.set(-6,8,-6); scene.add(moon);
+const tubeL=new THREE.PointLight('#e8fff4',26,12,1.6); tubeL.position.set(0,4.4,0.6); tubeL.castShadow=true; tubeL.shadow.mapSize.set(1024,1024); scene.add(tubeL);
+const tubeB=new THREE.PointLight('#cfe6ff',10,14,1.8); tubeB.position.set(0,4.3,3.6); scene.add(tubeB);
+const tubes=[glowBox(2.6,0.12,0.35,'#eafff6',0,4.6,0.6,2.2), glowBox(2.6,0.12,0.35,'#eafff6',0,4.6,3.6,1.6)];
+
+/* room: we sit in the reception booth, looking out through the counter window into the lobby */
+(function room(){
+  const ftex=canvasTex(256,256,(g)=>{ g.fillStyle='#3a3f58'; g.fillRect(0,0,256,256); for(let y=0;y<4;y++)for(let x=0;x<4;x++){ g.fillStyle=(x+y)%2?'#c9c6cf':'#a9a6b4'; g.fillRect(x*64+3,y*64+3,58,58);} });
+  ftex.wrapS=ftex.wrapT=THREE.RepeatWrapping; ftex.repeat.set(8,8);
+  const floor=new THREE.Mesh(new THREE.PlaneGeometry(30,30),new THREE.MeshStandardMaterial({map:ftex,roughness:.45})); floor.rotation.x=-Math.PI/2; floor.receiveShadow=true; scene.add(floor);
+  // lobby back wall + windows to the night
+  block(30,10,0.4,'#2b4a6b',0,5,-5.2); block(30,1.3,0.5,'#1f3754',0,0.65,-5.15); block(30,0.2,0.6,'#cfd8e8',0,1.35,-5.1);
+  const sky=canvasTex(256,128,(g,w,h)=>{ const gr=g.createLinearGradient(0,0,0,h); gr.addColorStop(0,'#0b1233'); gr.addColorStop(1,'#26336b'); g.fillStyle=gr; g.fillRect(0,0,w,h);
+    for(let i=0;i<40;i++){ g.fillStyle='rgba(255,255,255,'+(Math.random()*.8+.2)+')'; g.fillRect(Math.random()*w,Math.random()*h*.8,1.5,1.5); }
+    g.fillStyle='#fff7d1'; g.beginPath(); g.arc(200,34,16,0,7); g.fill(); g.fillStyle='#0b1233'; g.beginPath(); g.arc(207,30,14,0,7); g.fill(); });
+  [-3.2,3.2].forEach((x,i)=>{ const w=new THREE.Mesh(new THREE.PlaneGeometry(3,2),new THREE.MeshBasicMaterial({map:sky})); w.position.set(x,3.6,-4.98); scene.add(w);
+    block(3.3,0.22,0.3,'#cfd8e8',x,2.55,-4.95); block(3.3,0.22,0.3,'#cfd8e8',x,4.65,-4.95); block(0.2,2.3,0.3,'#cfd8e8',x,3.6,-4.95); });
+  // lobby chairs
+  for(let i=0;i<4;i++){ const x=-6+i*1.1; block(0.9,0.15,0.8,'#3f6e9e',x,0.75,-4.3); block(0.9,0.9,0.15,'#3f6e9e',x,1.2,-4.7); block(0.12,0.7,0.12,'#8892aa',x,0.38,-4.3); }
+  // exit sign + EXIT door
+  block(2,3.3,0.2,'#4d5a78',6.2,1.65,-5.0); block(2.3,0.25,0.35,'#cfd8e8',6.2,3.4,-4.95);
+  const exitTex=canvasTex(128,48,(g,w,h)=>{ g.fillStyle='#103a24'; g.fillRect(0,0,w,h); g.fillStyle='#7dffaf'; g.font='bold 30px sans-serif'; g.textAlign='center'; g.fillText('EXIT',w/2,35); });
+  const ex=new THREE.Mesh(new THREE.PlaneGeometry(0.9,0.34),new THREE.MeshBasicMaterial({map:exitTex})); ex.position.set(6.2,3.85,-4.94); scene.add(ex);
+
+  // booth front wall with the counter window opening (x -2.2..2.2, y 1.25..3.6)
+  const W='#d7dbe6';
+  block(6,6,0.3,W,-5.2,3,2.4); block(6,6,0.3,W,5.2,3,2.4);
+  block(4.4,2.4,0.3,W,0,4.8,2.4); block(4.4,1.25,0.3,W,0,0.62,2.4);
+  block(4.6,0.18,0.5,'#9aa3bb',0,3.65,2.4); for(const x of [-2.25,2.25]) block(0.18,2.5,0.5,'#9aa3bb',x,2.45,2.4);
+  // sign above window
+  const sign=canvasTex(512,96,(g,w,h)=>{ g.fillStyle='#22305a'; g.fillRect(0,0,w,h); g.strokeStyle='#15121d'; g.lineWidth=8; g.strokeRect(4,4,w-8,h-8);
+    g.fillStyle='#ffd36e'; g.font='bold 46px "Fredoka", sans-serif'; g.textAlign='center'; g.fillText('🐾 NIGHT CLINIC  掛號',w/2,64); });
+  const sg=new THREE.Mesh(new THREE.PlaneGeometry(3.6,0.68),new THREE.MeshStandardMaterial({map:sign,emissive:'#ffffff',emissiveMap:sign,emissiveIntensity:.35})); sg.position.set(0,4.25,2.57); sg.rotation.y=Math.PI; scene.add(sg); sg.rotation.y=0; sg.position.z=2.56;
+  // counter (our side) + ledge
+  block(9,1.0,1.1,'#ecebf1',0,0.5,3.2); block(9.4,0.16,1.4,'#5cc6b0',0,1.08,3.15);
+  // bell + clipboard
+  const bb=mesh(new THREE.CylinderGeometry(0.2,0.22,0.06,24),'#4a4a55'); bb.position.set(-1.4,1.19,2.85); scene.add(bb);
+  const bl=mesh(sph(0.18),'#ffd34d'); bl.scale.y=.75; bl.position.set(-1.4,1.25,2.85); scene.add(bl);
+  const board=mesh(rbox(0.8,0.05,1.0),'#c98f5e'); board.position.set(0.4,1.19,3.3); board.rotation.y=.1; scene.add(board);
+  const formTex=canvasTex(128,150,(g,w,h)=>{ g.fillStyle='#fff'; g.fillRect(0,0,w,h); g.fillStyle='#2b2233'; for(let i=0;i<5;i++) g.fillRect(16,26+i*22,i%2?60:92,8); });
+  const fm=new THREE.Mesh(new THREE.PlaneGeometry(0.68,0.85),new THREE.MeshStandardMaterial({map:formTex})); fm.rotation.x=-Math.PI/2; fm.rotation.z=-.1; fm.position.set(0.4,1.222,3.32); scene.add(fm);
+})();
+
+/* roll-down shutter in the counter window */
+const shutter=new THREE.Group();
+const shTex=canvasTex(64,256,(g,w,h)=>{ for(let y=0;y<h;y+=16){ g.fillStyle='#9aa1b6'; g.fillRect(0,y,w,12); g.fillStyle='#6d7489'; g.fillRect(0,y+12,w,4); } });
+shTex.wrapS=shTex.wrapT=THREE.RepeatWrapping; shTex.repeat.set(4,1);
+const shM=new THREE.Mesh(rbox(4.4,2.4,0.08),new THREE.MeshStandardMaterial({map:shTex,roughness:.4,metalness:.35}));
+shM.castShadow=true; shutter.add(shM);
+const shBar=mesh(rbox(4.45,0.12,0.14),'#4a4f61'); shBar.position.y=-1.2; shutter.add(shBar);
+shutter.position.set(0,4.9,2.25); scene.add(shutter);
+let shutterTarget=4.9;
+
+/* CCTV monitor on our desk: renders a second camera */
+const rt=new THREE.WebGLRenderTarget(320,240);
+const cctvCam=new THREE.PerspectiveCamera(50,4/3,0.1,30); cctvCam.position.set(-0.7,2.9,2.1); cctvCam.lookAt(0,1.75,0.55);
+block(1.5,1.1,0.9,'#2d3140',3.0,1.72,3.3); block(0.3,0.5,0.3,'#2d3140',3.0,1.3,3.3);
+const scrMat=new THREE.MeshBasicMaterial({map:rt.texture,color:'#9dffc4'});
+const scr=new THREE.Mesh(new THREE.PlaneGeometry(1.3,0.92),scrMat); scr.position.set(3.0,1.74,2.84); scr.rotation.y=Math.PI; scene.add(scr);
+const camLbl=canvasTex(256,64,(g,w,h)=>{ g.fillStyle='#ff5b5b'; g.beginPath(); g.arc(18,20,8,0,7); g.fill(); g.fillStyle='#d9ffe6'; g.font='bold 26px monospace'; g.fillText('CAM 1  REC',34,30); });
+const lbl=new THREE.Mesh(new THREE.PlaneGeometry(1.2,0.3),new THREE.MeshBasicMaterial({map:camLbl,transparent:true})); lbl.position.set(3.0,2.06,2.83); lbl.rotation.y=Math.PI; scene.add(lbl);
+// screens face the lobby-side by default; flip to face us
+scr.rotation.y=0; lbl.rotation.y=0; scr.position.z=3.76; lbl.position.z=3.77;
+scene.children.filter(o=>o.geometry && o.geometry.parameters && o.geometry.parameters.width===1.5 && o.position.x===3.0).forEach(o=>o.position.z=3.3);
+
+/* ---------- abstract, toy-like critters: one smooth colour, bean body, big black eyes ---------- */
+function makeCritter(kind){
+  const C = KIND_COL[kind];
+  const root=new THREE.Group(), bob=new THREE.Group(); root.add(bob);
+  const body=mesh(new THREE.CapsuleGeometry(0.42,0.5,8,20),C); body.position.y=0.78; bob.add(body);
+  [-1,1].forEach(s=>{ const leg=mesh(new THREE.CapsuleGeometry(0.13,0.18,6,12),C); leg.position.set(s*0.2,0.2,0.02); bob.add(leg); });
+  const arms=[-1,1].map(s=>{ const g=new THREE.Group(); g.position.set(s*0.43,1.08,0.02); g.rotation.z=s*0.35; const arm=mesh(new THREE.CapsuleGeometry(0.1,0.32,6,12),C); arm.position.y=-0.2; g.add(arm); bob.add(g); return g; });
+  const stalk=mesh(new THREE.CylinderGeometry(0.13,0.16,1,16),C); stalk.position.y=1.3; stalk.visible=false; bob.add(stalk);
+  const neck=new THREE.Group(); neck.position.y=1.3; bob.add(neck);
+  const head=new THREE.Group(); head.position.y=0.42; neck.add(head);
+  const hd=mesh(sph(0.5,32),C); hd.scale.set(1.08,0.94,0.95); head.add(hd);
+  // eyes: big glossy black ovals
+  const eyes=[-1,1].map(s=>{ const e=new THREE.Group(); e.position.set(s*0.19,0.06,0.42); e.rotation.y=s*0.18;
+    const ball=mesh(sph(0.1,20),'#141018',{shadow:false}); ball.scale.set(0.85,1.15,0.45); e.add(ball);
+    const hl=mesh(sph(0.03,10),'#ffffff',{shadow:false}); hl.position.set(-0.03,0.05,0.04); e.add(hl); head.add(e); e.traverse(c=>c.layers.set(3)); return e; });
+  const smile=new THREE.Mesh(new THREE.TorusGeometry(0.07,0.014,6,16,Math.PI),M('#141018')); smile.rotation.z=Math.PI; smile.position.set(0,-0.13,0.47); head.add(smile);
+  // ears / features per kind (simple shapes only)
+  const noses=[];
+  if(kind==='cat') [-1,1].forEach(s=>{ const e=mesh(new THREE.ConeGeometry(0.16,0.3,16),C); e.position.set(s*0.3,0.44,0); e.rotation.z=-s*0.35; head.add(e); });
+  if(kind==='dog') [-1,1].forEach(s=>{ const e=mesh(new THREE.CapsuleGeometry(0.1,0.28,6,12),C); e.position.set(s*0.5,0.05,0); e.rotation.z=s*0.3; head.add(e); });
+  if(kind==='bear'||kind==='mouse') [-1,1].forEach(s=>{ const r=kind==='mouse'?0.2:0.14; const e=mesh(sph(r,20),C); e.scale.z=.5; e.position.set(s*0.36,0.4,0); head.add(e); });
+  if(kind==='pig'){ const sn=mesh(new THREE.CylinderGeometry(0.11,0.11,0.08,20),'#ff7fb3'); sn.rotation.x=Math.PI/2; sn.position.set(0,-0.06,0.5); head.add(sn); noses.push(sn); sn.layers.set(2);
+    [-1,1].forEach(s=>{ const e=mesh(new THREE.ConeGeometry(0.12,0.2,12),C); e.position.set(s*0.3,0.42,0); e.rotation.z=-s*0.5; head.add(e); }); smile.visible=false; }
+  if(kind==='duck'){ const bk=mesh(new THREE.CapsuleGeometry(0.07,0.18,6,12),'#ff8a3d'); bk.rotation.z=Math.PI/2; bk.position.set(0,-0.08,0.5); head.add(bk); noses.push(bk); bk.layers.set(2); smile.visible=false; }
+  if(kind==='frog'){ eyes.forEach((e,i)=>{ e.position.set((i?1:-1)*0.24,0.42,0.18); const bump=mesh(sph(0.17,20),C); bump.position.set((i?1:-1)*0.24,0.38,0.12); head.add(bump); }); }
+  if(kind==='penguin'){ const bl=mesh(sph(0.36,20),'#ffffff'); bl.scale.set(.9,1.1,.45); bl.position.set(0,0.72,0.34); bob.add(bl);
+    const fc=mesh(sph(0.34,20),'#ffffff'); fc.scale.set(1.05,.85,.45); fc.position.set(0,-0.04,0.36); head.add(fc);
+    const bk=mesh(new THREE.ConeGeometry(0.07,0.16,12),'#ffb02e'); bk.rotation.x=Math.PI/2; bk.position.set(0,-0.08,0.52); head.add(bk); noses.push(bk); bk.layers.set(2); smile.visible=false; }
+  if(kind==='fox'){ [-1,1].forEach(s=>{ const e=mesh(new THREE.ConeGeometry(0.17,0.42,16),C); e.position.set(s*0.3,0.5,0); e.rotation.z=-s*0.25; head.add(e);
+      const t=mesh(new THREE.ConeGeometry(0.07,0.13,12),'#2b2233'); t.position.set(s*0.36,0.68,0.02); t.rotation.z=-s*0.25; head.add(t); });
+    const mz=mesh(sph(0.2,20),'#fff6ea'); mz.scale.set(1.2,.7,.6); mz.position.set(0,-0.14,0.36); head.add(mz); noses.push(mz); mz.layers.set(2);
+    const tail=mesh(new THREE.CapsuleGeometry(0.14,0.45,6,12),C); tail.position.set(0.35,0.45,-0.35); tail.rotation.z=-0.9; bob.add(tail); }
+  if(kind==='panda'){ [-1,1].forEach(s=>{ const e=mesh(sph(0.14,20),'#2b2233'); e.scale.z=.5; e.position.set(s*0.36,0.4,0); head.add(e);
+      const pt=mesh(sph(0.14,20),'#2b2233'); pt.scale.set(.9,1.2,.35); pt.position.set(s*0.19,0.05,0.38); head.add(pt); });
+    arms.forEach(g=>g.children[0].material=M('#2b2233')); }
+  if(kind==='sheep'){ for(let i=0;i<7;i++){ const a2=i/7*Math.PI*1.2-Math.PI*0.1; const f=mesh(sph(0.15,14),'#ffffff'); f.position.set(Math.cos(a2)*0.38,0.3+Math.sin(a2)*0.15,0.05); head.add(f); }
+    const fc=mesh(sph(0.3,20),'#f1d9b5'); fc.scale.set(1,.9,.5); fc.position.set(0,-0.05,0.3); head.add(fc); }
+  if(kind==='koala'){ [-1,1].forEach(s=>{ const e=mesh(sph(0.22,20),C); e.scale.z=.45; e.position.set(s*0.46,0.28,0); head.add(e); const i2=mesh(sph(0.13,16),'#f3dfe8'); i2.scale.z=.4; i2.position.set(s*0.46,0.28,0.06); head.add(i2); });
+    const ns=mesh(sph(0.11,16),'#2b2233'); ns.scale.set(.85,1.2,.6); ns.position.set(0,-0.04,0.48); head.add(ns); noses.push(ns); ns.layers.set(2); }
+  root.userData={kind,bob,neck,stalk,head,eyes,arms,smile,noses,phase:Math.random()*6,anim:null};
+  return root;
+}
+
+/* ---------- anomaly forms (overlays in front of the face) ---------- */
+const RED=()=>new THREE.MeshStandardMaterial({color:'#ff2a2a',emissive:'#ff1a1a',emissiveIntensity:2});
+function setLayer(o,l){ o.traverse(c=>c.layers.set(l)); }
+function buildForm(a,key){
+  const h=a.userData.head, f=new THREE.Group(); h.add(f);
+  if(key==='mouth'){ // huge gaping mouth: deep red throat, uneven jagged fangs around the rim
+    const m=new THREE.Group(); m.position.set(0,-0.14,0.4); f.add(m);
+    const RX=0.4, RY=0.33;
+    const lip=mesh(sph(1,32),'#4a0712',{shadow:false}); lip.scale.set(RX+0.04,RY+0.04,0.12); m.add(lip);
+    const cav=mesh(sph(1,32),'#8e1424',{shadow:false}); cav.scale.set(RX,RY,0.16); cav.position.z=0.01; m.add(cav);
+    const throat=mesh(sph(1,24),'#3d040d',{shadow:false}); throat.scale.set(RX*0.55,RY*0.5,0.1); throat.position.set(0,0.02,0.07); m.add(throat);
+    const tongue=mesh(sph(0.1,16),'#ff4f9a',{shadow:false}); tongue.scale.set(1.3,0.55,0.6); tongue.position.set(0.05,-0.14,0.12); m.add(tongue);
+    const toothM=[new THREE.MeshStandardMaterial({color:'#fbf4e2',roughness:.35,emissive:'#fff6dd',emissiveIntensity:.35}),new THREE.MeshStandardMaterial({color:'#efe2c0',roughness:.4,emissive:'#fff0cc',emissiveIntensity:.3})];
+    // two jaws of big, uneven fangs (upper point down, lower point up)
+    const up=new THREE.Vector3(0,1,0);
+    [1,-1].forEach(side=>{ const n=side>0?9:8;
+      for(let i=0;i<n;i++){
+        const u=(i+0.5)/n*2-1, x=u*RX*0.86, edge=RY*Math.sqrt(Math.max(0,1-Math.pow(x/RX,2)))*0.9;
+        const len=(side>0?0.17:0.13)*(0.8+Math.random()*0.45)*(1-Math.abs(u)*0.35), rad=0.04+Math.random()*0.012;
+        const g=new THREE.ConeGeometry(rad,len,4); g.translate(0,len/2,0);
+        const t=new THREE.Mesh(g,toothM[(i+(side>0?0:1))%2]);
+        const dir=new THREE.Vector3(-u*0.35+(Math.random()-.5)*0.15,-side,0.15).normalize();
+        t.quaternion.setFromUnitVectors(up,dir); t.position.set(x,side*edge,0.13); m.add(t);
+      } });
+    a.userData.mouth=m; m.scale.y=0.05; a.userData.mouthOpen=0;
+  } else if(key==='hollow'){ // empty black eyes with dark tear streaks
+    [-1,1].forEach(s=>{ const e=mesh(sph(0.14,20),'#000000',{shadow:false}); e.scale.set(0.85,1.2,0.4); e.position.set(s*0.19,0.06,0.45); f.add(e);
+      for(let k=0;k<2;k++){ const t=mesh(rbox(0.025,0.18+k*0.08,0.02),'#000000',{shadow:false}); t.position.set(s*0.19+(k-.5)*0.06,-0.14-k*0.04,0.47); f.add(t);} });
+    for(let i=-2;i<=2;i++){ const st=mesh(rbox(0.012,0.06,0.02),'#141018',{shadow:false}); st.position.set(i*0.04,-0.2,0.47); f.add(st); }
+    const sl=mesh(rbox(0.22,0.012,0.02),'#141018',{shadow:false}); sl.position.set(0,-0.2,0.47); f.add(sl);
+  } else if(key==='multi'){ // a column of glowing red eyes + stretched neck & arms
+    [-0.24,0,0.24].forEach(x=>{ const ring=mesh(sph(0.1,20),'#1a0508',{shadow:false}); ring.scale.set(1,1,.35); ring.position.set(x,0.08,0.47-Math.abs(x)*0.25); f.add(ring);
+      const e=new THREE.Mesh(sph(0.075,20),RED()); e.scale.set(1,1,.4); e.position.set(x,0.08,0.49-Math.abs(x)*0.25); f.add(e); });
+    a.userData.stretch=true;
+  } else if(key==='box'){ // black box over the face with realistic eyes
+    const b=mesh(rbox(0.95,0.58,0.1),'#050505',{shadow:false}); b.position.set(0,0.04,0.48); f.add(b);
+    [-1,1].forEach(s=>{ const w=mesh(sph(0.075,20),'#e9e4d8',{shadow:false}); w.scale.set(1.5,0.7,0.2); w.position.set(s*0.2,0.06,0.54); f.add(w);
+      const ir=mesh(sph(0.04,16),'#5a3a22',{shadow:false}); ir.scale.set(1,1,.3); ir.position.set(s*0.2-0.01,0.05,0.56); f.add(ir);
+      const p=mesh(sph(0.018,10),'#000',{shadow:false}); p.position.set(s*0.2-0.01,0.05,0.565); f.add(p);
+      const lid=mesh(rbox(0.24,0.04,0.02),'#050505',{shadow:false}); lid.position.set(s*0.2,0.1,0.57); f.add(lid); });
+  }
+  setLayer(f,1);            // layer 1 = only the CCTV camera can see it (until revealed)
+  a.userData.form=f; a.userData.formKey=key;
+}
+function reveal(a){ const u=a.userData; if(!u.form||u.revealed) return; setLayer(u.form,0); u.revealed=true; u.revealT=0;
+  if(u.formKey!=='multi') u.eyes.forEach(e=>e.children.forEach(c=>{ if(c.geometry.parameters.radius===0.03) c.visible=false; })); u.smile.visible=false; if(u.formKey==='mouth'||u.formKey==='multi') u.noses.forEach(n=>n.visible=false); if(u.formKey==='multi') u.eyes.forEach(e=>e.visible=false); if(u.formKey==='mouth') u.eyes.forEach(e=>{ e.position.y+=0.15; e.position.z-=0.04; }); }
+
+/* ---------- patient spawning ---------- */
+let leaving=[];
+const SPOT=new THREE.Vector3(0,0,0.55), DOOR=new THREE.Vector3(6.2,0,-4.3), BACK=new THREE.Vector3(-6.5,0,-1);
+function spawn(kind){
+  kind=kind||new URLSearchParams(location.search).get('kind')||KINDS[Math.floor(Math.random()*KINDS.length)];
+  const a=makeCritter(kind); a.position.copy(DOOR); a.scale.setScalar(.01); scene.add(a);
+  a.userData.anim={type:'walk',t:0,from:DOOR.clone(),to:SPOT.clone(),dur:1.6,grow:true};
+  return a;
+}
+function walkAway(a,to){ a.userData.anim={type:'walk',t:0,from:a.position.clone(),to:to.clone(),dur:1.6,shrink:true}; leaving.push(a); }
+
+/* ---------- little ghost (missed-question review) ---------- */
+function makeGhost(){
+  const g=new THREE.Group();
+  const body=mesh(new THREE.CapsuleGeometry(0.38,0.5,8,20),'#f4f4f8'); body.position.y=0.55; g.add(body);
+  const tail=mesh(new THREE.ConeGeometry(0.38,0.5,20),'#f4f4f8'); tail.rotation.x=Math.PI; tail.position.y=-0.05; g.add(tail);
+  [-1,1].forEach(s=>{ const e=mesh(sph(0.09,16),'#000',{shadow:false}); e.scale.set(.9,1.2,.4); e.position.set(s*0.14,0.75,0.35); g.add(e);
+    const t=mesh(rbox(0.03,0.2,0.02),'#000',{shadow:false}); t.position.set(s*0.14,0.55,0.37); g.add(t);
+    const arm=mesh(sph(0.1,12),'#f4f4f8'); arm.position.set(s*0.42,0.45,0.05); g.add(arm); });
+  const m=mesh(rbox(0.14,0.015,0.02),'#000',{shadow:false}); m.position.set(0,0.48,0.38); g.add(m);
+  g.traverse(c=>{ if(c.material && c.material.color && c.material.color.getHexString()==='f4f4f8'){ c.material=new THREE.MeshStandardMaterial({color:'#f4f4f8',transparent:true,opacity:.82,emissive:'#9fb4ff',emissiveIntensity:.25}); } });
+  g.userData={ghost:true,base:1.1};
+  return g;
+}
+/* sprites */
+function emojiTex(ch){ return canvasTex(128,128,(g)=>{ g.font='96px serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillText(ch,64,70); }); }
+const TEX={heart:emojiTex('💖'),spark:emojiTex('✨'),star:emojiTex('🌟'),q:emojiTex('❓')};
+const parts=[];
+function burst(pos,kind='spark',n=8,spread=1){ for(let i=0;i<n;i++){ const s=new THREE.Sprite(new THREE.SpriteMaterial({map:TEX[kind],transparent:true,depthWrite:false}));
+  s.position.copy(pos).add(new THREE.Vector3((Math.random()-.5)*spread,1.8+Math.random()*.5,(Math.random()-.5)*.4)); s.scale.setScalar(.35+Math.random()*.25);
+  s.userData={v:new THREE.Vector3((Math.random()-.5)*.9,1.1+Math.random()*.9,0),life:1.4}; scene.add(s); parts.push(s);} }
+
+/* flicker */
+let flickerT=0;
+function flicker(sec=1.2){ flickerT=sec; }
+
+/* ---------- layout ---------- */
+function resize(){ const w=stageEl.clientWidth,h=stageEl.clientHeight; renderer.setSize(w,h,false); camera.aspect=w/h;
+  const a=camera.aspect; const dist=a<1.3?9.6+(1.3-a)*4:9.6; camTarget.set(0.5, a<1.3?2.55:2.1, 0); camera.userData.base=new THREE.Vector3(0.5,a<1.3?3.2:2.9,dist); camera.updateProjectionMatrix(); }
+addEventListener('resize',resize); resize();
+
+/* ---------- UI helpers ---------- */
+let toastTimer;
+function say(text,who='🦔',ms=2800){ const t=document.getElementById('toast'); t.querySelector('.who').textContent=who; document.getElementById('toastText').textContent=text; t.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'),ms); }
+function pop(text){ const p=document.getElementById('pop'); p.textContent=text; p.classList.add('show'); setTimeout(()=>p.classList.remove('show'),900); }
+function glitch(){ const g=document.getElementById('glitch'); g.classList.remove('on'); void g.offsetWidth; g.classList.add('on'); }
+const fillWord=w=>w==='(不用填)'?'':w;
+function fill(s,w,cls){ const word=fillWord(w); const html=cls&&word?`<mark class="${cls==='good'?'good':''}">${word}</mark>`:word; return s.replace('___',html).replace(/\s{2,}/g,' ').replace(/\s([?.!,])/g,'$1'); }
+const plain=(s,w)=>fill(s,w,null);
+let deck=[]; function drawQ(){ if(!deck.length) deck=QUESTIONS.slice().sort(()=>Math.random()-.5); return deck.pop(); }
+/* ---------- daily task + save (this device only) ---------- */
+const EVDEMO=new URLSearchParams(location.search).get('ev');
+const SAVE_KEY='night-clinic-v1';
+const today=()=>{ const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
+let P={task:{n:20,diff:'hard'}, days:{}, w:{}}; let canSave=true;
+try{ const o=HOST?(INIT && !PARENT ? INIT.data : null):JSON.parse(localStorage.getItem(SAVE_KEY)||'null');
+  if(o){ P=Object.assign(P,o); if(!o.task) P.task={n:20,diff:'hard'}; delete P.goal; if(o.dex) S.dex=o.dex; if(o.sinceRare) S.sinceRare=o.sinceRare; if(!HOST && o.stars) S.stars=o.stars; } }catch(e){ canSave=false; }
+if(HOST) S.stars=(INIT && !PARENT)?INIT.season:0;
+let persistT=null;
+function persist(){
+  const keep=Object.keys(P.days).sort().slice(-40); const days={}; keep.forEach(k=>days[k]=P.days[k]); P.days=days;
+  const data=Object.assign({},P,{dex:S.dex,sinceRare:S.sinceRare}); delete data.stars;
+  if(HOST){ if(!PARENT){ clearTimeout(persistT); persistT=setTimeout(()=>hostPost({type:'clinic-save',data}),700); } return; }
+  if(!canSave) return; try{ localStorage.setItem(SAVE_KEY, JSON.stringify(Object.assign(data,{stars:S.stars}))); }catch(e){ canSave=false; } }
+/* stars: inside the app they go to the real star count (蔚瑄模式 only); grammar keeps the app's per-question cap */
+function giveStar(c){
+  if(c && c.kind==='grammar' && c.q){ P.qs=P.qs||{}; const k=c.q.s; if((P.qs[k]||0)>=CAP){ pop('這題的星星拿滿了'); return false; } P.qs[k]=(P.qs[k]||0)+1; }
+  S.stars++; pop(PARENT?'+1 ⭐(家長模式不計)':'+1 ⭐'); hostPost({type:'clinic-star',n:1}); return true; }
+hostListeners.push(d=>{ if(d.type==='clinic-stars'){ if(d.mode==='vicky'){ S.stars=d.season; hud(); } }
+  else if(d.type==='clinic-init'){ if((d.mode==='parent')!==PARENT) location.reload(); else if(!PARENT){ S.stars=d.season; hud(); } } });
+function day(){ const k=today(); const d=P.days[k]||(P.days[k]={ok:0,n:0,word:0,grammar:0,miss:{},done:false}); if(!d.tw) d.tw={}; return d; }
+const DZ={easy:'簡單',normal:'普通',hard:'困難'};
+const taskDone=()=>Object.keys(day().tw).length;
+const taskLabel=()=>`單字門診・${DZ[P.task.diff]}:答對 ${P.task.n} 個不同的單字`;
+function record(c,ok){
+  if(!c || c.recorded) return; c.recorded=true;
+  const d=day(); d.n++; if(ok){ d.ok++; d[c.kind]=(d[c.kind]||0)+1; }
+  const label=c.kind==='word'?`${c.w.en}(${c.w.zh})`:plain(c.q.s,c.q.o[c.q.a]);
+  if(!ok && !c.hintOnly) d.miss[label]=(d.miss[label]||0)+1;
+  if(c.kind==='word' && !c.hintOnly){ const st=P.w[c.w.en]||(P.w[c.w.en]=[0,0]); st[ok?0:1]++; }
+  if(ok && c.kind==='word' && c.type!=='ghost' && S.diff===P.task.diff && !d.tw[c.w.en]){
+    d.tw[c.w.en]=1; const k=taskDone();
+    if(!d.done && k>=P.task.n){ d.done=true; setTimeout(()=>{ document.getElementById('goalText').innerHTML=`今天在${DZ[P.task.diff]}模式答對了 <b>${k}</b> 個不同的單字!<br>可以拿給媽媽看 📸`; document.getElementById('ovGoal').classList.remove('hidden'); SFX.rare(); },1400); }
+    else if(!d.done) setTimeout(()=>say(`🎯 今日任務 ${k}/${P.task.n}`,'🦔',1800),2300);
+  }
+  persist(); hud();
+}
+function todayHtml(){
+  const d=day(); const k=taskDone(); const pct=d.n?Math.round(d.ok/d.n*100):0; const w=Math.min(100,Math.round(k/P.task.n*100));
+  const miss=Object.entries(d.miss).sort((a,b)=>b[1]-a[1]);
+  const weak=Object.entries(P.w).filter(([x,v])=>v[1]>v[0]).map(([x])=>x);
+  return `<p style="margin:2px 0">${taskLabel()}</p><p style="font-size:22px;margin:4px 0"><b>${k}</b> / ${P.task.n} 個 ${d.done?'✅ 達成':''}</p>
+  <div style="height:16px;border:2.5px solid var(--line);border-radius:99px;background:#fff;overflow:hidden"><div style="height:100%;width:${w}%;background:#7fdc8a"></div></div>
+  <p>${k?'已完成:'+Object.keys(d.tw).map(esc).join('、'):'還沒有完成的單字。'}</p>
+  <p>今天總共作答 ${d.n} 題・答對率 ${pct}%(看監視器的不算答對)</p>
+  <p><b>今天錯過的</b>(會變成小幽靈回來複習):<br>${miss.length?miss.map(([x,n])=>`・${esc(x)}${n>1?' ×'+n:''}`).join('<br>'):'沒有,太棒了!'}</p>
+  ${weak.length?`<p><b>容易錯的單字</b>(會比較常出現):${weak.map(esc).join('、')}</p>`:''}
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="chip btn" id="gParent">👩 家長設定</button><button class="chip btn" id="gCopy">📋 複製今日紀錄</button></div>
+  ${canSave?'':'<p class="note">⚠️ 這個瀏覽器不能存檔,重新整理後紀錄會不見。</p>'}`;
+}
+const esc=t=>String(t).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+function openToday(){ document.getElementById('todayBody').innerHTML=todayHtml(); document.getElementById('ovToday').classList.remove('hidden');
+  document.getElementById('gParent').onclick=openParent;
+  document.getElementById('gCopy').onclick=async(e)=>{ const d=day(); const t=`${today()} 毛球診所 今日任務(${taskLabel()}):${taskDone()}/${P.task.n}${d.done?' ✅':''}\n完成單字:${Object.keys(d.tw).join(', ')||'無'}\n總作答 ${d.n} 題,答對 ${d.ok}\n錯過:${Object.keys(d.miss).join('; ')||'無'}`; try{ await navigator.clipboard.writeText(t); e.target.textContent='✅ 已複製'; }catch(err){ e.target.textContent='無法複製'; } };
+}
+let parentOK=!HOST;
+function askPw(then){ const o=document.getElementById('ovPw'), inp=document.getElementById('pwIn'), msg=document.getElementById('pwMsg'); inp.value=''; msg.textContent=''; o.classList.remove('hidden'); setTimeout(()=>inp.focus(),50);
+  const done=()=>o.classList.add('hidden');
+  document.getElementById('pwCancel').onclick=done;
+  const tryIt=()=>{ const h=d=>{ if(d.type!=='clinic-pw-result') return; hostListeners.splice(hostListeners.indexOf(h),1); if(d.ok){ parentOK=true; done(); then(); } else { msg.textContent='密碼不對'; inp.value=''; } }; hostListeners.push(h); hostPost({type:'clinic-pw',pw:inp.value}); };
+  document.getElementById('pwOk').onclick=tryIt; inp.onkeydown=e=>{ if(e.key==='Enter') tryIt(); }; }
+function openParent(){ if(!parentOK) return askPw(openParent);
+  const b=document.getElementById('parentBody');
+  b.innerHTML=`<p><b>每日任務:單字門診,答對幾個不同的單字</b><br><span class="note">同一個字今天答對第二次不會重複算;小幽靈複習題也不算。</span></p>
+  <p>單字數量</p><div style="display:flex;gap:10px;align-items:center"><button class="chip btn" id="pMinus">−5</button><b style="font-size:24px">${P.task.n} 個</b><button class="chip btn" id="pPlus">+5</button><span class="note">(共 ${VOCAB.length} 字)</span></div>
+  <p>要在哪個難度答對才算</p><div style="display:flex;gap:8px;flex-wrap:wrap">${['easy','normal','hard'].map(k=>`<button class="chip btn" data-pd="${k}" style="background:${P.task.diff===k?'#7fdc8a':'#fff'}">${DZ[k]}${k==='hard'?'(打字、沒提示)':''}</button>`).join('')}</div>
+  <p class="note">改設定會從今天已答對的數重新算(只算新難度答對的字)。</p>`;
+  document.getElementById('ovParent').classList.remove('hidden');
+  document.getElementById('pMinus').onclick=()=>{ P.task.n=Math.max(5,P.task.n-5); recheck(); };
+  document.getElementById('pPlus').onclick=()=>{ P.task.n=Math.min(VOCAB.length,P.task.n+5); recheck(); };
+  b.querySelectorAll('[data-pd]').forEach(x=>x.onclick=()=>{ if(P.task.diff!==x.dataset.pd){ P.task.diff=x.dataset.pd; day().tw={}; } recheck(); });
+}
+function recheck(){ const d=day(); d.done=taskDone()>=P.task.n; persist(); hud(); introTask(); openParent(); }
+function introTask(){ const el=document.getElementById('introTask'); if(!el) return; const d=day(); el.innerHTML=`🎯 <b>今日任務</b>:${taskLabel()}<br>目前 <b>${taskDone()}</b> / ${P.task.n} ${d.done?'✅ 完成!':''}`; const bt=document.getElementById('bTask'); if(bt) bt.textContent=`開始今日任務(${DZ[P.task.diff]})`; }
+function hud(){ document.getElementById('todayChip').textContent=`${taskDone()}/${P.task.n}`; introTask(); document.getElementById('stars').textContent=S.stars; document.getElementById('combo').textContent=S.combo; 
+  document.getElementById('dexCount').textContent=dexN(); }
+
+/* ---------- game ---------- */
+let VOCAB = ALLV.slice();
+const DIFF = {easy:{zh:'簡單',fix:'選對的中文意思'}, normal:{zh:'普通',fix:'用字母方塊拼對(有中文提示)'}, hard:{zh:'困難',fix:'聽發音用鍵盤打出來(沒有任何提示)'}};
+S.mode='grammar'; S.diff='normal';
+let wdeck=[]; function drawW(){
+  if(!wdeck.length){ wdeck=VOCAB.slice(); VOCAB.forEach(v=>{ const st=P.w[v.en]; if(st && st[1]>st[0]) wdeck.push(v); }); wdeck.sort(()=>Math.random()-.5); }
+  if(S.diff===P.task.diff && !day().done){ const tw=day().tw; let i=-1; for(let j=wdeck.length-1;j>=0;j--) if(!tw[wdeck[j].en]){ i=j; break; }
+    if(i<0){ wdeck=VOCAB.filter(v=>!tw[v.en]).sort(()=>Math.random()-.5); } else wdeck.push(wdeck.splice(i,1)[0]); }
+  return wdeck.pop(); }
+const VSET=new Set(ALLV.map(v=>v.en.toLowerCase()));
+function misspell(w){
+  const vow='aeiou';
+  for(let tries=0;tries<40;tries++){
+    const ch=w.split(''); const idx=ch.map((c,i)=>i).filter(i=>/[a-z]/i.test(ch[i]));
+    const i=idx[Math.floor(Math.random()*idx.length)]; const op=Math.floor(Math.random()*4);
+    if(op===0 && idx.length>3) ch.splice(i,1);                                  // drop a letter
+    else if(op===1 && /[a-z]/i.test(ch[i+1]||'') && ch[i]!==ch[i+1]) [ch[i],ch[i+1]]=[ch[i+1],ch[i]]; // swap
+    else if(op===2 && vow.includes(ch[i])) ch[i]=vow.replace(ch[i],'')[Math.floor(Math.random()*4)]; // wrong vowel
+    else ch.splice(i,0,ch[i]);                                                    // doubled letter
+    const r=ch.join(''); if(r!==w && !VSET.has(r.toLowerCase())) return r;
+  }
+  return w+'e';
+}
+function rollForm(){
+  const boost=Math.min(S.combo,10)*0.6;
+  const w=[Math.max(20,60-boost*2),25+boost,12+boost*0.7,3+boost*0.3];
+  if(S.sinceRare>=9) w[0]=0;
+  const tot=w.reduce((a,b)=>a+b,0); let r=Math.random()*tot,i=0; for(;i<4;i++){ r-=w[i]; if(r<=0) break; }
+  return RAR[Math.min(i,3)];
+}
+function hearts(){ return '❤️'.repeat(S.hearts)+'🖤'.repeat(3-S.hearts); }
+const DEMO=new URLSearchParams(location.search).get('demo');
+function nextPatient(){
+  if(S.ghosts.length && S.sinceGhost>=2){ S.sinceGhost=0; ghostVisit(); return; }
+  if(!S.owlTried && owlDue() && (!EVDEMO||EVDEMO==='owl')){ S.owlTried=true; return owlVisit(); }
+  if((EVDEMO && EVDEMO!=='none') || (!EVDEMO && S.sinceEvent>=3 && Math.random()<0.45)){ S.sinceEvent=0; return eventVisit(); }
+  S.sinceEvent++;
+  const anomaly=DEMO?true:Math.random()<0.5;
+  const a=spawn(); let form=null;
+  if(anomaly){ form=DEMO?(RAR.find(r=>r.key===DEMO)||rollForm()):rollForm(); buildForm(a,form.key); }
+  let c;
+  if(S.mode==='grammar'){
+    const q=drawQ(); let word=q.o[q.a];
+    if(anomaly){ const wr=q.o.map((o,j)=>j).filter(j=>j!==q.a && fillWord(q.o[j])!==''); word=q.o[wr[Math.floor(Math.random()*wr.length)]]; }
+    c={kind:'grammar',q,word};
+  } else {
+    const w=drawW(); let showEn=w.en, showZh=w.zh;
+    if(anomaly){ if(S.diff==='easy'){ let o; do{ o=ALLV[Math.floor(Math.random()*ALLV.length)]; }while(o.zh===w.zh); showZh=o.zh; } else showEn=misspell(w.en); }
+    c={kind:'word',w,showEn,showZh};
+  }
+  Object.assign(c,{anomaly,a,form,type:'patient'});
+  S.cur=c; S.tries=0; S.phase='wait'; S.busy=false; S.hint=false;
+  renderPanel();
+  setTimeout(()=>{ if(S.cur && S.cur.a===a){ S.phase='check'; SFX.bell(); renderPanel(); speak(c.kind==='grammar'?plain(c.q.s,c.word):c.w.en); } },1650);
+}
+let ghostObj=null;
+function ghostVisit(){
+  const item=S.ghosts.shift();
+  ghostObj=makeGhost(); ghostObj.position.set(-0.2,0,0.6); ghostObj.scale.setScalar(.01); scene.add(ghostObj); ghostObj.userData.fadeIn=0;
+  S.cur=Object.assign({type:'ghost',a:ghostObj},item); S.tries=0; S.phase='ghost'; S.busy=false;
+  SFX.mutate(); flicker(0.8);
+  say('有隻小幽靈飄到窗口了……它好像一直放不下剛剛那題','🦔',3400);
+  renderPanel(); if(item.kind==='word') speak(item.w.en);
+}
+function cardHtml(inner,extra=''){ const c=S.cur; const name=c.type==='ghost'?'小幽靈':KIND_ZH[c.a.userData.kind];
+  const n=c.type==='ghost'?'錯題複習':`今天第 ${day().n+1} 位`;
+  return `<div class="form"><div class="hd"><span>📋 掛號單 · ${name}</span><span>${n}</span></div><div class="say"><span>${inner}</span><button class="spk" id="spk">🔊</button></div>${extra}</div>`; }
+const wordCard=(en,zh,cls='')=>`<div class="wcard ${cls}"><div class="en">${en}</div><div class="zh">${zh}</div></div>`;
+function speakCur(){ const c=S.cur; if(c.kind==='word') return speak(c.w.en);
+  if(c.type==='ghost') return speak(plain(c.q.s,'blank')); speak(plain(c.q.s, S.phase==='result'?c.q.o[c.q.a]:c.word)); }
+function renderPanel(){
+  if(S.cur && S.cur.type==='event'){ if(S.phase==='event') return renderEvent(); if(S.phase==='result') return eventResult(); }
+  const P=document.getElementById('panel'); const c=S.cur;
+  if(!c || S.phase==='wait'){ P.innerHTML=`<div class="ptitle"><span class="step">等待中</span>有腳步聲走過來了……👣</div>`; return; }
+  const W=c.kind==='word';
+  if(S.phase==='check'){
+    const ask=W?(S.diff==='easy'?'看看掛號單:英文和中文配得對嗎?':'看看掛號單:單字拼得對嗎?'):'聽聽看,它說的英文對不對?';
+    const body=W?cardHtml('病人的掛號單(🔊 可以再聽它唸一次)',wordCard(c.showEn,S.diff==='hard'?'':c.showZh)):cardHtml('「'+plain(c.q.s,c.word)+'」');
+    P.innerHTML=`<div class="ptitle"><span class="step">檢查</span>${ask}</div>${body}
+      <div class="acts"><button class="big admit" id="bAdmit">✅ 收治<small>${W?'掛號單正確':'英文是對的'}</small></button><button class="big shut" id="bShut">🚪 拉下鐵門<small>${W?'掛號單有錯!':'英文有錯!'}</small></button></div>
+      <button class="big cam" id="bCam" ${S.hint?'disabled':''}>📹 看監視器<small>${S.hint?'已經看過了(這題沒有星星、也不加 combo)':'會看到它的真面目,但這題就沒有星星、也不加 combo'}</small></button>`;
+    document.getElementById('bAdmit').onclick=()=>decide(false); document.getElementById('bShut').onclick=()=>decide(true);
+    document.getElementById('bCam').onclick=useCam;
+  } else if(S.phase==='fix' || S.phase==='ghost'){
+    const G=S.phase==='ghost';
+    const title=G?'<span class="step">👻 小幽靈</span>答對這題,它就能安心離開':'<span class="step">矯正</span>把錯的地方改對,讓它變回來!';
+    if(!W){
+      const opts=c.q.o.map((o,j)=>({o,j})).sort(()=>Math.random()-.5);
+      const shown=G?c.q.s.replace('___','<mark>＿＿</mark>'):fill(c.q.s,c.word,'bad');
+      P.innerHTML=`<div class="ptitle">${title}</div>${cardHtml(shown)}
+        <div class="meds">${opts.map(({o,j})=>`<button class="med" data-j="${j}">${o==='(不用填)'?'✂️ 拿掉':o}</button>`).join('')}</div><div id="slot"></div>`;
+      P.querySelectorAll('.med').forEach(b=>b.onclick=()=>answerChoice(+b.dataset.j===c.q.a,b));
+    } else if(S.diff==='easy'){
+      const opts=[c.w.zh]; while(opts.length<4){ const o=ALLV[Math.floor(Math.random()*ALLV.length)].zh; if(!opts.includes(o)) opts.push(o); } opts.sort(()=>Math.random()-.5);
+      P.innerHTML=`<div class="ptitle">${title}</div>${cardHtml('它的英文是:',wordCard(c.w.en,G?'？':`<s>${c.showZh}</s>`,G?'':'bad'))}
+        <div class="meds">${opts.map(o=>`<button class="med zh" data-o="${o}">${o}</button>`).join('')}</div><div id="slot"></div>`;
+      P.querySelectorAll('.med').forEach(b=>b.onclick=()=>answerChoice(b.dataset.o===c.w.zh,b));
+    } else {
+      S.typed=''; const hard=S.diff==='hard';
+      const top = hard ? cardHtml('🔊 聽發音,把單字打出來(沒有提示)') : cardHtml('中文:'+c.w.zh+(G?'':`,它寫成 <mark>${c.showEn}</mark>`));
+      const letters=c.w.en.replace(/ /g,'').split('').sort(()=>Math.random()-.5);
+      P.innerHTML=`<div class="ptitle">${title}</div>${top}<div class="typed" id="typed"></div>
+        ${hard?`<div class="kb">${'qwertyuiop|asdfghjkl|zxcvbnm'.split('|').map(r=>`<div class="kr">${r.split('').map(k=>`<button class="key" data-k="${k}">${k}</button>`).join('')}</div>`).join('')}
+          <div class="kr"><button class="key wide" data-k=" ">空白</button><button class="key wide" data-k="⌫">⌫</button><button class="key wide go" data-k="✓">送出</button></div></div>`
+        :`<div class="tiles">${letters.map((l,i)=>`<button class="tile" data-i="${i}" data-k="${l}">${l}</button>`).join('')}</div>
+          <div class="kr"><button class="key wide" data-k="⌫">⌫ 退一格</button></div>`}<div id="slot"></div>`;
+      drawTyped();
+      P.querySelectorAll('.key,.tile').forEach(b=>b.onclick=()=>typeKey(b.dataset.k,b));
+      if(hard) setTimeout(()=>speak(c.w.en),300);
+    }
+  } else if(S.phase==='result'){
+    const body=W?cardHtml('正確的掛號單:',wordCard(c.w.en,c.w.zh,'good')):cardHtml(fill(c.q.s,c.q.o[c.q.a],'good'));
+    const ex=W?(c.showEn!==c.w.en?`它把 <b>${c.w.en}</b> 寫成了 <b>${c.showEn}</b>。`:(c.showZh!==c.w.zh?`<b>${c.w.en}</b> 是「${c.w.zh}」,不是「${c.showZh}」。`:`<b>${c.w.en}</b> = ${c.w.zh}`)):c.q.e;
+    P.innerHTML=`<div class="ptitle"><span class="step">結果</span>${c.resultTitle}</div>${body}
+      <div class="outcome ${c.good?'good':'bad'}">${c.resultText}</div><div class="explain">💡 ${ex}</div>
+      <button class="big next" id="bNext">下一位 👣</button>`;
+    document.getElementById('bNext').onclick=()=>nextPatient();
+  }
+  const sp=document.getElementById('spk'); if(sp) sp.onclick=speakCur;
+}
+function wordSpaces(){ return S.cur.w.en.split('').map((ch,i)=>ch===' '?i:-1).filter(i=>i>=0); }
+function drawTyped(){ const c=S.cur, target=c.w.en; let t=S.typed, out='';
+  const hard=S.diff==='hard';
+  if(hard){ out=(t||'').replace(/ /g,'␣')+'<span class="caret">|</span>'; }
+  else { let k=0; for(let i=0;i<target.length;i++){ if(target[i]===' '){ out+='<span class="gap"></span>'; continue; } out+=`<span class="slot">${t[k]||''}</span>`; k++; } }
+  const el=document.getElementById('typed'); if(el) el.innerHTML=out; }
+function typeKey(k,btn){
+  if(S.busy) return; const c=S.cur, hard=S.diff==='hard'; const need=c.w.en.replace(/ /g,'').length;
+  if(k==='⌫'){ if(!hard){ const last=document.querySelector('.tile.used:not([data-done])'); const used=[...document.querySelectorAll('.tile.used')]; const lt=used[used.length-1]; if(lt) lt.classList.remove('used'); } S.typed=S.typed.slice(0,-1); drawTyped(); return; }
+  if(k==='✓'){ checkTyped(S.typed); return; }
+  if(hard){ S.typed+=k; drawTyped(); return; }
+  if(btn.classList.contains('used')) return;
+  btn.classList.add('used'); S.typed+=k; drawTyped();
+  if(S.typed.length>=need){ const sp=c.w.en; let r='',k2=0; for(const ch of sp){ if(ch===' ') r+=' '; else r+=S.typed[k2++]; } setTimeout(()=>checkTyped(r),250); }
+}
+function checkTyped(str){
+  const c=S.cur; const ok=str.trim().toLowerCase().replace(/\s+/g,' ')===c.w.en.toLowerCase();
+  answerChoice(ok,null);
+  if(!ok){ S.typed=''; document.querySelectorAll('.tile.used').forEach(t=>t.classList.remove('used')); drawTyped(); }
+}
+let camZoom=0;
+function useCam(){ if(S.hint) return; S.hint=true; camZoom=3.2; cctvShowTrue=true; SFX.bell(); say('監視器裡的它……是這個樣子嗎?','📹',3000); renderPanel(); }
+function lose(c){ S.ghosts.push(c.kind==='word'?{kind:'word',w:c.w}:{kind:'grammar',q:c.q}); }
+function decide(shut){
+  if(S.busy) return; S.busy=true; const c=S.cur; S.sinceGhost++;
+  if(shut){ shutterTarget=2.45; SFX.shutter(); }
+  if(!c.anomaly && !shut){
+    if(!S.hint){ giveStar(c); S.combo++; } else pop('📹 這題沒有星星'); S.pcount++; c.hintOnly=S.hint; record(c,!S.hint); SFX.chime(); burst(c.a.position,'heart',8);
+    walkAway(c.a,BACK); c.good=true; c.resultTitle='收治成功'; c.resultText='✅ 它是正常的病人,已經帶進診間了!';
+    say('收治成功!它去診間打針囉 💉','🦔'); S.phase='result'; hud(); renderPanel();
+  } else if(!c.anomaly && shut){
+    S.combo=0; S.pcount++; SFX.mutate(); glitch(); lose(c); record(c,false);
+    setTimeout(()=>{ shutterTarget=4.9; walkAway(c.a,BACK); },900);
+    c.good=false; c.resultTitle='誤會了'; c.resultText='😢 它其實是正常病人,沒有錯喔。combo 歸零,這題晚點會變成小幽靈回來複習。';
+    say('咦?它只是普通的病人耶……','🦔'); S.phase='result'; hud(); renderPanel();
+  } else if(c.anomaly && !shut){
+    S.combo=0; S.pcount++; record(c,false); reveal(c.a); SFX.mutate(); glitch(); flicker(2); lose(c);
+    setTimeout(()=>walkAway(c.a,BACK),1800);
+    c.good=false; c.resultTitle='異常溜進去了!'; c.resultText=`👁️ 它是「${c.form.form}」異常!被收治後跑進後面走廊了……combo 歸零,這題晚點會變成小幽靈回來`;
+    say('燈怎麼在閃……剛剛那位,不太對勁 😨','🦔'); S.phase='result'; hud(); renderPanel();
+  } else {
+    reveal(c.a); flicker(0.8); SFX.mutate(); glitch();
+    setTimeout(()=>{ if(S.cur!==c) return; shutterTarget=c.form.key==='multi'?4.7:3.95; S.phase='fix'; S.busy=false; renderPanel(); say('抓到了!快把錯的地方改對,它就會變回來!','🦔'); },700);
+  }
+}
+function answerChoice(ok,btn){
+  if(S.phase==='event') return eventAnswer(ok,btn);
+  if(S.busy) return; const c=S.cur;
+  if(ok){ if(btn) btn.classList.add('yes'); document.querySelectorAll('.med,.key,.tile').forEach(b=>b.disabled=true); S.phase==='ghost'?ghostSolved():fixSolved(); }
+  else {
+    S.tries++; if(S.phase!=='ghost') S.combo=0; hud(); if(btn){ btn.classList.add('no'); btn.disabled=true; } SFX.mutate(); glitch(); if(S.phase!=='ghost') flicker(0.5);
+    if(c.a.userData.mouth) c.a.userData.mouthOpen=Math.min(1,(c.a.userData.mouthOpen||0)+0.4);
+    say(S.tries>=2?(S.phase==='ghost'?'它還會再回來找你一次喔':'這次沒有星星了,但還是要把它改回來喔!'):'不對!它變得更怪了……再試一次','🦔');
+    if(S.tries>=2){ const hint=c.kind==='word'?`答案是 <b>${c.w.en}</b>(${c.w.zh})`:c.q.e; document.getElementById('slot').innerHTML=`<div class="explain">🦔 提示:${hint}</div>`;
+      if(S.phase==='ghost' && !c.requeued){ c.requeued=true; S.ghosts.push(c.kind==='word'?{kind:'word',w:c.w}:{kind:'grammar',q:c.q}); } }
+  }
+}
+function fixSolved(){
+  const c=S.cur; S.busy=true;
+  if(S.tries<2){ if(!S.hint){ giveStar(c); S.combo++; } else pop('📹 這題沒有星星'); } else lose(c);
+  c.hintOnly=S.hint && S.tries<2; record(c, S.tries<2 && !S.hint);
+  S.pcount++;
+  const r=c.form; if(r.key!=='mouth') S.sinceRare=0; else S.sinceRare++;
+  shutterTarget=4.9;
+  const old=c.a, pos=old.position.clone(), kind=old.userData.kind; scene.remove(old);
+  const v=makeCritter(kind); v.position.copy(pos); scene.add(v); c.a=v;
+  burst(pos, r.key==='mouth'?'spark':'star', r.key==='mouth'?8:16, 1.4); r.key==='mouth'?SFX.chime():SFX.rare();
+  const id=`${kind}:${r.key}`; const isNew=!S.dex[id]; S.dex[id]=(S.dex[id]||0)+1;
+  const shiny=Math.random()<0.03; c.shiny=shiny; let shinyNew=false; if(shiny){ shinyNew=!S.dex[id+':s']; S.dex[id+':s']=(S.dex[id+':s']||0)+1; v.traverse(m=>{ if(m.material && m.material.color && !m.layers.isEnabled(3)){ m.material=m.material.clone(); m.material.emissive=new THREE.Color('#ffd24d'); m.material.emissiveIntensity=.45; } }); burst(pos,'star',20,1.6); }
+  c.good=true; c.resultTitle='矯正成功'; c.resultText=`✨ 它變回來了!收進圖鑑:【${r.zh}】${r.form}${KIND_ZH[kind]}${isNew?'(新!)':''}${shiny?` 🌟 而且是超稀有的「閃亮」版本${shinyNew?'(新!)':''}!`:''}`;
+  hud(); showCatch(r,kind,isNew,shiny); speak(c.kind==='word'?c.w.en:plain(c.q.s,c.q.o[c.q.a]));
+  setTimeout(()=>walkAway(v,BACK),2200);
+  S.phase='result'; renderPanel();
+}
+function ghostSolved(){
+  const c=S.cur; S.busy=true;
+  if(S.tries===0){ giveStar(c); } record(c,S.tries===0); SFX.chime(); burst(ghostObj.position,'heart',12,1.2); ghostObj.userData.fadeOut=0;
+  c.good=true; c.resultTitle='小幽靈安心離開了'; c.resultText='👻💖 謝謝你!它說這題它終於懂了。'; hud();
+  say('小幽靈變成光點飄走了 ✨','🦔'); S.phase='result'; renderPanel();
+}
+function showCatch(r,kind,isNew,shiny){
+  const ov=document.getElementById('ovCatch');
+  document.getElementById('catchBody').innerHTML=`<h2>${shiny?'🌟 閃亮變異!!':(r.key==='mouth'?'收服!':'稀有變異!')}</h2>
+    <div class="badge" style="background:${r.col}">${r.zh} · ${r.form}</div><div class="nm">${r.form}${KIND_ZH[kind]}</div>
+    <p>${isNew?'🆕 圖鑑新增一格!':'已經有了,收集數 +1'}</p><p class="note">保底:再抓 ${Math.max(1,10-S.sinceRare)} 隻異常內,必出稀有以上</p>
+    <button class="big next" data-close>好耶!</button>`;
+  ov.classList.remove('hidden'); ov.querySelector('[data-close]').onclick=()=>ov.classList.add('hidden');
+}
+function endNight(early){
+  const ov=document.getElementById('ovCatch');
+  document.getElementById('catchBody').innerHTML=`<h2>${early?'💔 勇氣用完了':'🌅 天亮了,下班!'}</h2>
+    <p>${early?'今晚先提早下班休息,星星不會扣。':'第 '+S.night+' 晚的班值完了。'} 目前 ⭐ ${S.stars}、圖鑑 ${Object.keys(S.dex).length}/28。</p>
+    <p>${S.ghosts.length?`還有 ${S.ghosts.length} 隻小幽靈在走廊等你……`:'走廊很安靜,沒有小幽靈。'}</p>
+    <button class="big next" id="bNight">再值一晚 🌙</button><button class="big shut" style="width:100%;margin-top:10px" id="bMenu">回候診室換門診</button>`;
+  ov.classList.remove('hidden');
+  document.getElementById('bNight').onclick=()=>{ ov.classList.add('hidden'); S.night++; S.pcount=0; S.hearts=3; S.sinceGhost=2; hud(); nextPatient(); };
+  document.getElementById('bMenu').onclick=()=>{ ov.classList.add('hidden'); S.night++; S.pcount=0; S.hearts=3; S.ghosts=[]; hud(); document.getElementById('ovIntro').classList.remove('hidden'); };
+}
+const dexN=()=>Object.keys(S.dex).filter(k=>!k.endsWith(':s')).length, dexS=()=>Object.keys(S.dex).filter(k=>k.endsWith(':s')).length;
+function dexHtml(){
+  let h=`<p style="margin:0"><b>一般 ${dexN()}/${KINDS.length*4}</b> · <b>🌟 閃亮 ${dexS()}/${KINDS.length*4}</b>(每次矯正有 3% 機會是閃亮版)</p>`+`<div class="dex"><div></div>${RAR.map(r=>`<div class="h" style="background:${r.col}">${r.zh}<br>${r.form}</div>`).join('')}`;
+  KINDS.forEach(k=>{ h+=`<div class="sp">${KIND_ZH[k]}</div>`; RAR.forEach(r=>{ const n=S.dex[`${k}:${r.key}`]; h+= n?`<div class="c got" style="background:${r.col}">✓ ×${n}${S.dex[`${k}:${r.key}:s`]?' 🌟':''}</div>`:`<div class="c">?</div>`; }); });
+  return h+`</div><div class="odds">${RAR.map(r=>`<span style="background:${r.col}">${r.zh} ${r.w}%</span>`).join('')}</div>
+    <p class="note">黑框臉只有在監視器裡看得到。連續答對會提高稀有機率;每 10 隻異常保底一隻稀有以上。變異只能靠練習收集,不能用星星換。</p>`+eventDexHtml();
+}
+document.getElementById('btnDex').onclick=()=>{ document.getElementById('dexBody').innerHTML=dexHtml(); document.getElementById('ovDex').classList.remove('hidden'); };
+document.querySelectorAll('#ovDex [data-close]').forEach(b=>b.onclick=()=>document.getElementById('ovDex').classList.add('hidden'));
+/* ---------- special visitors (events) ---------- */
+const props=[];
+function addProp(obj,update){ scene.add(obj); const p={obj,update}; props.push(p); return p; }
+function dropProps(c){ (c.props||[]).forEach(o=>{ scene.remove(o); const i=props.findIndex(p=>p.obj===o); if(i>=0) props.splice(i,1); }); c.props=[]; }
+const EV_INFO={
+  look:{icon:'👁️',zh:'窗外的眼睛',tell:'窗外出現一排紅眼睛,掛號單會被遮住',how:'不要看!只用聽的作答'},
+  bed:{icon:'🍯',zh:'櫃台下的貪吃怪',tell:'櫃台下冒出黑黑的頭,說它肚子餓',how:'聽它要吃哪張單字卡,拿中文對的那張給它'},
+  faint:{icon:'😵',zh:'暈倒的病人',tell:'病人走到窗口就暈倒了',how:'連續三步:聽音選拼字 → 選中文 → 拼出來'},
+  fog:{icon:'🌫️',zh:'走廊霧團',tell:'白霧從走廊慢慢飄過來',how:'在時間內答對 3 題,把它吹散'},
+};
+const ANOM_INFO={
+  mouth:{tell:'嘴巴越張越大,牙齒歪七扭八',how:'拉下鐵捲門,把錯的字改對'},
+  hollow:{tell:'眼睛變成黑洞,流下黑色眼淚',how:'拉下鐵捲門,把錯的字改對'},
+  multi:{tell:'脖子拉長,一排很多眼睛',how:'拉下鐵捲門,把錯的字改對'},
+  box:{tell:'臉變成黑色方塊,只有監視器看得到',how:'先看監視器,再改對(那題沒有星星)'},
+};
+const OWL_COCOA={en:'Good evening! Can I have a cup of hot cocoa, please?',zh:'晚安!可以給我一杯熱可可嗎?',o:['☕ hot cocoa','🥛 milk','🍵 tea','🧃 orange juice'],a:0};
+const OWL_TASKS=[
+  {en:'Please bring me my dictionary. It is next to the calculator.',zh:'請把我的字典拿給我,它在計算機旁邊。',o:['📕 dictionary','🧮 calculator','🎒 backpack','🍱 lunchbox'],a:0},
+  {en:'I lost my blue backpack. It is under the chair.',zh:'我的藍色背包不見了,它在椅子下面。',o:['🔵🎒 under the chair','🔴🎒 under the chair','🔵🎒 on the chair','🔵🎒 behind the door'],a:0},
+  {en:'Can you take a photo of three little cats?',zh:'你可以幫三隻小貓拍一張照片嗎?',o:['📷 🐱🐱🐱','📷 🐱🐱','📷 🐶🐶🐶','📷 🐱🐱🐱🐱'],a:0},
+  {en:'My suitcase is very heavy. Can you help me carry it?',zh:'我的行李箱很重,你可以幫我搬嗎?(選出正確的回答)',o:['Sure! I can help you.','Yes, I do.','No, it isn\'t.','I am help you.'],a:0},
+  {en:'Please put the paintbrush in the lunchbox.',zh:'請把畫筆放進午餐盒裡。',o:['🖌️ paintbrush → 🍱 lunchbox','🍱 lunchbox → 🖌️ paintbrush','🖌️ paintbrush → 🎒 backpack','✏️ pencil → 🍱 lunchbox'],a:0},
+  {en:'Thank you, little doctor! Did you help me every night?',zh:'謝謝你,小醫生!你每天晚上都有幫我嗎?(選出正確的回答)',o:['Yes, I did.','Yes, I do.','Yes, I am.','Yes, I was.'],a:0},
+];
+if(!P.ev) P.ev={}; if(!P.owl) P.owl={step:0,day:''};
+S.sinceEvent=0;
+function owlDue(){ return P.owl.step<OWL_TASKS.length && P.owl.day!==today(); }
+
+/* --- 3D props --- */
+function EM(color,o={}){ return new THREE.MeshStandardMaterial(Object.assign({color,roughness:.5},o)); }
+function makeOwl(){
+  const g=new THREE.Group();
+  const body=new THREE.Mesh(sph(0.55,24),EM('#a0744c')); body.scale.set(1,1.15,.9); body.position.y=0.75; g.add(body);
+  const belly=new THREE.Mesh(sph(0.42,24),EM('#f3e2c3')); belly.scale.set(.9,1,.5); belly.position.set(0,0.68,0.3); g.add(belly);
+  const head=new THREE.Group(); head.position.y=1.55; g.add(head);
+  const hd=new THREE.Mesh(sph(0.48,24),EM('#a0744c')); hd.scale.set(1.1,.95,.95); head.add(hd);
+  [-1,1].forEach(s=>{
+    const w=new THREE.Mesh(sph(0.17,20),EM('#ffffff')); w.scale.z=.5; w.position.set(s*0.2,0.03,0.4); head.add(w);
+    const p=new THREE.Mesh(sph(0.08,16),EM('#1a1420')); p.scale.z=.5; p.position.set(s*0.2,0.03,0.47); head.add(p);
+    const gl=new THREE.Mesh(new THREE.TorusGeometry(0.19,0.025,8,24),EM('#e0b84a',{metalness:.6})); gl.position.set(s*0.2,0.03,0.46); head.add(gl);
+    const tuft=new THREE.Mesh(new THREE.ConeGeometry(0.11,0.3,12),EM('#7d5634')); tuft.position.set(s*0.3,0.42,0); tuft.rotation.z=-s*0.35; head.add(tuft);
+    const wing=new THREE.Mesh(sph(0.25,16),EM('#7d5634')); wing.scale.set(.45,1,.8); wing.position.set(s*0.55,0.8,0); g.add(wing);
+  });
+  const beak=new THREE.Mesh(new THREE.ConeGeometry(0.07,0.16,12),EM('#ff9a3c')); beak.rotation.x=Math.PI/2+0.4; beak.position.set(0,-0.12,0.47); head.add(beak);
+  const bow=new THREE.Mesh(new THREE.TorusGeometry(0.08,0.035,8,16),EM('#5cc6b0')); bow.position.set(0,1.18,0.42); bow.scale.x=1.8; g.add(bow);
+  g.userData.head=head; return g;
+}
+function walker(obj,from,to,dur,onDone){ let t=0; obj.position.copy(from);
+  return (dt,time)=>{ if(t<dur){ t+=dt; const k=Math.min(1,t/dur); obj.position.lerpVectors(from,to,ease(k)); obj.position.y=Math.abs(Math.sin(k*Math.PI*5))*0.15; const d=to.clone().sub(from); obj.rotation.y=k<1?Math.atan2(d.x,d.z):0; if(k>=1){ obj.rotation.y=0; obj.position.y=0; onDone&&onDone(); } }
+    else if(obj.userData.head){ obj.userData.head.rotation.z=Math.sin(time*1.4)*0.08; } }; }
+function makeEyesRow(){
+  const g=new THREE.Group();
+  for(let i=0;i<6;i++){ const e=new THREE.Group(); e.position.set(-4.4+i*0.48,3.35+Math.sin(i*1.7)*0.35,-4.85);
+    const w=new THREE.Mesh(sph(0.17,16),new THREE.MeshBasicMaterial({color:'#fff2f2'})); w.scale.z=.3; e.add(w);
+    const p=new THREE.Mesh(sph(0.08,12),new THREE.MeshBasicMaterial({color:'#ff2a2a'})); p.position.z=0.05; p.scale.z=.3; e.add(p);
+    e.userData.ph=Math.random()*4; g.add(e); }
+  g.userData.open=0; return g;
+}
+function makeHungry(){
+  const g=new THREE.Group();
+  const b=new THREE.Mesh(sph(0.7,24),EM('#141018',{roughness:.9})); b.scale.set(1.2,.8,1); g.add(b);
+  [-1,1].forEach(s=>{ const e=new THREE.Mesh(sph(0.13,16),new THREE.MeshBasicMaterial({color:'#fff7c2'})); e.position.set(s*0.27,0.25,0.6); e.scale.z=.5; g.add(e);
+    const p=new THREE.Mesh(sph(0.055,12),new THREE.MeshBasicMaterial({color:'#111'})); p.position.set(s*0.27,0.25,0.68); g.add(p); });
+  const m=new THREE.Mesh(new THREE.TorusGeometry(0.2,0.03,8,20,Math.PI),new THREE.MeshBasicMaterial({color:'#ff5a7a'})); m.rotation.z=Math.PI; m.position.set(0,0.02,0.66); g.add(m);
+  g.position.set(0.2,0.3,1.2); g.scale.setScalar(1.15); return g;
+}
+function makeFog(){
+  const g=new THREE.Group(); const mat=new THREE.MeshStandardMaterial({color:'#eef3ff',transparent:true,opacity:.38,emissive:'#9fb4ff',emissiveIntensity:.25,depthWrite:false});
+  for(let i=0;i<14;i++){ const s=new THREE.Mesh(sph(0.45+Math.random()*0.5,14),mat); s.position.set((Math.random()-.5)*2.4,0.5+Math.random()*1.8,(Math.random()-.5)*1.2); s.userData.ph=Math.random()*6; g.add(s); }
+  return g;
+}
+
+/* --- visits --- */
+function newEvent(ev,extra){ const c=Object.assign({type:'event',ev,props:[],si:0,tries:0,firstTry:true,a:null},extra); S.cur=c; S.tries=0; S.phase='event'; S.busy=false; S.hint=false; return c; }
+function eventVisit(){
+  const W=S.mode==='word'; const pool=W?['look','bed','faint','fog']:['look','fog'];
+  const ev=(EVDEMO && pool.includes(EVDEMO))?EVDEMO:pool[Math.floor(Math.random()*pool.length)];
+  if(ev==='look'){ const c=W?newEvent('look',{kind:'word',w:drawW()}):newEvent('look',{kind:'grammar',q:drawQ()});
+    c.steps=[W?(S.diff==='easy'?'zh4':'spell'):'g4hidden'];
+    const g=makeEyesRow(); c.props.push(g); addProp(g,(dt,time)=>{ g.userData.open=Math.min(1,g.userData.open+dt*(g.userData.closing?-2:0.8)); g.children.forEach(e=>{ const bl=((time+e.userData.ph)%3.2)<.14?.1:1; e.scale.y=Math.max(.01,g.userData.open*bl); }); });
+    flicker(1.2); SFX.mutate(); say('窗外有一排眼睛……掛號單被遮住了,不要看,用聽的!','🦔',3400);
+    setTimeout(()=>{ if(S.cur===c) speakEventItem(); },900);
+  } else if(ev==='bed'){ const c=newEvent('bed',{kind:'word',w:drawW()}); c.steps=['zh4'];
+    const g=makeHungry(); c.props.push(g); let t=0; addProp(g,(dt,time)=>{ t+=dt; g.position.y=Math.min(1.45,0.3+t*0.8)+Math.sin(time*2)*0.05; g.rotation.z=Math.sin(time*1.3)*0.08; });
+    SFX.bell(); say('櫃台下冒出一個黑黑的頭……它說它肚子好餓!','🦔',3200);
+    setTimeout(()=>{ if(S.cur===c) speakEventItem(); },900);
+  } else if(ev==='faint'){ const c=newEvent('faint',{kind:'word',w:drawW()}); c.steps=['en4','zh4','spell'];
+    const a=spawn(); c.a=a; const u=a.userData; setTimeout(()=>{ if(S.cur!==c) return; u.sleep=true; SFX.mutate(); }, 1700);
+    addProp(new THREE.Group(),(dt)=>{ if(u.sleep){ a.rotation.z+=(1.15-a.rotation.z)*Math.min(1,dt*4); } else if(a.rotation.z>0.001){ a.rotation.z+=(0-a.rotation.z)*Math.min(1,dt*4); } });
+    say('病人走到窗口……咚!暈倒了!快救醒它!','🦔',3200);
+    setTimeout(()=>{ if(S.cur===c) speakEventItem(); },1900);
+  } else { const c=newEvent('fog',W?{kind:'word'}:{kind:'grammar'}); c.steps=['quick','quick','quick']; c.left=30; c.fogP=0; c.wonFog=false; nextQuick(c);
+    const g=makeFog(); c.props.push(g);
+    addProp(g,(dt,time)=>{ if(S.cur===c && S.phase==='event'){ c.left-=dt; c.fogP=Math.min(1,c.fogP+dt/30); if(c.left<=0) fogTimeout(c); const el=document.getElementById('fogT'); if(el) el.textContent=Math.max(0,Math.ceil(c.left)); }
+      const target=new THREE.Vector3().lerpVectors(DOOR,new THREE.Vector3(0,0,0.9),c.fogP); g.position.lerp(target,Math.min(1,dt*3));
+      if(c.wonFog){ g.scale.multiplyScalar(1+dt*1.5); g.children.forEach(s=>s.material.opacity=Math.max(0,s.material.opacity-dt*.4)); }
+      g.children.forEach(s=>{ s.position.y+=Math.sin(time*1.5+s.userData.ph)*0.003; }); });
+    SFX.mutate(); say('走廊有白霧飄過來了!30 秒內答對 3 題把它吹散!','🦔',3200);
+  }
+  renderPanel();
+}
+function owlVisit(){
+  const c=newEvent('owl',{kind:'owl',steps:['owl','owl'],items:[OWL_COCOA,OWL_TASKS[P.owl.step]]});
+  const o=makeOwl(); c.props.push(o); addProp(o,walker(o,DOOR.clone(),new THREE.Vector3(0,0,0.55),1.8));
+  SFX.bell(); say(`🦉 貓頭鷹老教授來了!(任務 ${P.owl.step+1}/${OWL_TASKS.length})`,'🦔',3000);
+  setTimeout(()=>{ if(S.cur===c) speakEventItem(); },1500);
+  renderPanel();
+}
+function nextQuick(c){ if(c.kind==='word'){ c.w=drawW(); } else { c.q=drawQ(); } }
+function speakEventItem(){ const c=S.cur; if(!c||c.type!=='event') return; const st=c.steps[c.si];
+  if(c.ev==='owl') return speak(c.items[c.si].en);
+  if(c.ev==='bed') return speak(`I'm hungry! I want ${c.w.en}!`);
+  if(c.kind==='word') return speak(c.w.en);
+  if(c.kind==='grammar') return speak(plain(c.q.s,c.q.o[c.q.a]));
+}
+function evCard(title,inner){ return `<div class="form"><div class="hd"><span>${title}</span><span>特別訪客</span></div><div class="say"><span>${inner}</span><button class="spk" id="spk">🔊</button></div></div>`; }
+function renderEvent(){
+  const Pn=document.getElementById('panel'); const c=S.cur; const st=c.steps[c.si]; const info=EV_INFO[c.ev];
+  let head='', top='', ans='';
+  if(c.ev==='owl'){ const it=c.items[c.si];
+    head=`<span class="step">🦉 常客</span>${c.si===0?'先給教授他要的飲料':'教授拜託你一件事'}(任務 ${P.owl.step+1}/${OWL_TASKS.length})`;
+    top=evCard('🦉 貓頭鷹老教授',`<b style="font-family:Fredoka;font-size:20px">${esc(it.en)}</b>`);
+    ans=textOpts(it.o,it.a);
+  } else if(c.ev==='look'){ head=`<span class="step">👁️ 別看它</span>掛號單被遮住了,只能用聽的`;
+    top=evCard('👁️ 窗外的眼睛', c.kind==='word'?'🙈 ▒▒▒▒▒▒ (按 🔊 再聽一次)':'🙈 它說了一句英文,聽聽看空格是哪個字');
+  } else if(c.ev==='bed'){ head=`<span class="step">🍯 貪吃怪</span>它要吃哪張單字卡?拿中文對的那張給它`;
+    top=evCard('🍯 櫃台下的貪吃怪', S.diff==='hard'?`"I'm hungry! I want ▒▒▒!"(用聽的)`:`"I'm hungry! I want <b style="font-family:Fredoka;font-size:22px">${esc(c.w.en)}</b>!"`);
+  } else if(c.ev==='faint'){ const lab=['聽發音,選出拼對的字','選出它的中文','把它拼出來'][c.si];
+    head=`<span class="step">😵 救醒它 ${c.si+1}/3</span>${lab}`;
+    top=evCard('😵 暈倒的'+(c.a?KIND_ZH[c.a.userData.kind]:'病人'), c.si===0?'🔊 聽聽看':(c.si===1?`<b style="font-family:Fredoka;font-size:22px">${esc(c.w.en)}</b>`:'🔊 聽發音拼出來'+(S.diff==='hard'?'':`(${esc(c.w.zh)})`)));
+  } else if(c.ev==='fog'){ head=`<span class="step">🌫️ 霧團 ${c.si+1}/3</span>還有 <b id="fogT">${Math.ceil(c.left)}</b> 秒`;
+    top=c.kind==='word'?evCard('🌫️ 快答',`<b style="font-family:Fredoka;font-size:24px">${esc(c.w.en)}</b> 是什麼意思?`):evCard('🌫️ 快答',c.q.s.replace('___','<mark>＿＿</mark>'));
+  }
+  if(st==='zh4'||st==='quick'&&c.kind==='word'){ const opts=[c.w.zh]; while(opts.length<4){ const o=ALLV[Math.floor(Math.random()*ALLV.length)].zh; if(!opts.includes(o)) opts.push(o); } opts.sort(()=>Math.random()-.5);
+    ans=`<div class="meds">${opts.map(o=>`<button class="med zh" data-ok="${o===c.w.zh?1:0}">${esc(o)}</button>`).join('')}</div>`; }
+  else if(st==='en4'){ const opts=[c.w.en]; let g=0; while(opts.length<4 && g++<40){ const o=misspell(c.w.en); if(!opts.includes(o)) opts.push(o); } opts.sort(()=>Math.random()-.5);
+    ans=`<div class="meds">${opts.map(o=>`<button class="med" data-ok="${o===c.w.en?1:0}">${esc(o)}</button>`).join('')}</div>`; }
+  else if(st==='g4hidden'||(st==='quick'&&c.kind==='grammar')){ const opts=c.q.o.map((o,j)=>({o,j})).sort(()=>Math.random()-.5);
+    ans=`<div class="meds">${opts.map(({o,j})=>`<button class="med" data-ok="${j===c.q.a?1:0}">${o==='(不用填)'?'✂️ 不用填':esc(o)}</button>`).join('')}</div>`; }
+  if(st==='spell'){ S.typed=''; const hard=S.diff==='hard'; const letters=c.w.en.replace(/ /g,'').split('').sort(()=>Math.random()-.5);
+    ans=`<div class="typed" id="typed"></div>`+(hard?`<div class="kb">${'qwertyuiop|asdfghjkl|zxcvbnm'.split('|').map(r=>`<div class="kr">${r.split('').map(k=>`<button class="key" data-k="${k}">${k}</button>`).join('')}</div>`).join('')}
+      <div class="kr"><button class="key wide" data-k=" ">空白</button><button class="key wide" data-k="⌫">⌫</button><button class="key wide go" data-k="✓">送出</button></div></div>`
+      :`<div class="tiles">${letters.map((l,i)=>`<button class="tile" data-i="${i}" data-k="${l}">${l}</button>`).join('')}</div><div class="kr"><button class="key wide" data-k="⌫">⌫ 退一格</button></div>`); }
+  Pn.innerHTML=`<div class="ptitle">${head}</div>${top}${ans}<div id="slot"></div>`;
+  if(st==='spell'){ drawTyped(); Pn.querySelectorAll('.key,.tile').forEach(b=>b.onclick=()=>typeKey(b.dataset.k,b)); }
+  Pn.querySelectorAll('.med').forEach(b=>b.onclick=()=>eventAnswer(b.dataset.ok==='1',b));
+  const sp=document.getElementById('spk'); if(sp) sp.onclick=speakEventItem;
+}
+function textOpts(o,a){ const opts=o.map((t,j)=>({t,j})).sort(()=>Math.random()-.5); return `<div class="meds owl">${opts.map(({t,j})=>`<button class="med" data-ok="${j===a?1:0}">${esc(t)}</button>`).join('')}</div>`; }
+function eventAnswer(ok,btn){
+  if(S.busy) return; const c=S.cur;
+  if(!ok){ c.tries++; c.firstTry=false; if(btn){ btn.classList.add('no'); btn.disabled=true; } SFX.mutate();
+    if(c.ev==='owl'){ say('教授歪著頭:"Hmm? That\'s not it."','🦉',2200); if(c.tries>=2) document.getElementById('slot').innerHTML=`<div class="explain">🦔 中文意思:${esc(c.items[c.si].zh)}</div>`; return; }
+    say(c.tries>=2?'沒關係,看提示再試一次':'不對喔,再試一次','🦔',2000);
+    if(c.tries>=2){ const hint=c.kind==='word'?`答案是 <b>${esc(c.w.en)}</b>(${esc(c.w.zh)})`:c.q.e; document.getElementById('slot').innerHTML=`<div class="explain">🦔 提示:${hint}</div>`; }
+    if(c.steps[c.si]==='spell'){ S.typed=''; document.querySelectorAll('.tile.used').forEach(t=>t.classList.remove('used')); drawTyped(); }
+    return; }
+  if(btn) btn.classList.add('yes'); SFX.chime();
+  const stepFirst=c.tries===0; c.tries=0;
+  if(c.ev==='fog'){ if(stepFirst) S.combo++; c.fogP=Math.max(0,c.fogP-0.35); }
+  if(c.ev==='faint' && stepFirst){ giveStar(null); }
+  if(c.si<c.steps.length-1){ c.si++; S.busy=true; hud();
+    setTimeout(()=>{ if(S.cur!==c) return; S.busy=false; if(c.ev==='fog') nextQuick(c); renderPanel(); speakEventItem(); },650); return; }
+  eventDone(c,true);
+}
+function fogTimeout(c){ if(c.over) return; c.over=true; S.phase='result'; c.good=false; c.resultTitle='霧飄走了'; c.resultText='🌫️ 這次沒趕上,霧自己飄走了。沒關係,下次再挑戰!'; renderPanel(); }
+function eventDone(c,good){
+  c.over=true; S.busy=true; const info=EV_INFO[c.ev]; let txt='';
+  if(c.ev==='owl'){ giveStar(null); P.owl.step++; P.owl.day=today(); SFX.rare();
+    const done=P.owl.step>=OWL_TASKS.length;
+    txt=done?'🦉🎓 教授的六個任務全部完成!他送你一張「感謝狀」,還把他的小玩偶放在櫃台上了!':`🦉 "Thank you, little doctor!" 任務進度 ${P.owl.step}/${OWL_TASKS.length},明天他會再來。`;
+    c.resultTitle='教授很開心'; if(done) placeOwlPlush();
+    const o=c.props[0]; if(o){ const pr=props.find(p=>p.obj===o); if(pr) setTimeout(()=>{ pr.update=walker(o,o.position.clone(),BACK.clone(),1.8,()=>{ scene.remove(o); }); },1800); }
+  } else {
+    const first=c.firstTry; c.hintOnly=false;
+    if(c.ev!=='faint' && c.ev!=='fog' && first){ giveStar(c); }
+    if(c.ev==='fog'){ c.wonFog=true; giveStar(null); }
+    if(c.ev!=='fog') record(c, first);
+    P.ev[c.ev]=(P.ev[c.ev]||0)+1; const isNew=P.ev[c.ev]===1;
+    txt=`${info.icon} ${ {look:'眼睛一個一個閉上,消失了。',bed:'貪吃怪咬了一口單字卡,滿足地縮回櫃台下。',faint:'它醒過來了!謝謝小醫生 💖',fog:'呼——霧被吹散了!'}[c.ev] } 圖鑑「特別訪客」:${info.zh}${isNew?'(新!)':' ×'+P.ev[c.ev]}`;
+    c.resultTitle='處理成功'; SFX.rare();
+    if(c.ev==='look'){ const g=c.props[0]; if(g) g.userData.closing=true; }
+    if(c.ev==='bed'){ const g=c.props[0]; const pr=props.find(p=>p.obj===g); if(pr){ let t=0; pr.update=(dt)=>{ t+=dt; g.position.y-=dt*0.8; return t<2; }; } }
+    if(c.ev==='faint' && c.a){ c.a.userData.sleep=false; burst(c.a.position,'heart',10); const a=c.a; setTimeout(()=>walkAway(a,BACK),1400); }
+  }
+  c.good=good; c.resultText=txt; persist(); hud(); S.phase='result'; renderPanel();
+}
+function eventResult(){ const c=S.cur; const Pn=document.getElementById('panel');
+  let ex=''; if(c.ev==='owl'){ const it=c.items[1]; ex=`「${esc(it.en)}」= ${esc(it.zh)}`; }
+  else if(c.kind==='word' && c.w) ex=`<b>${esc(c.w.en)}</b> = ${esc(c.w.zh)}`; else if(c.kind==='grammar' && c.q) ex=fill(c.q.s,c.q.o[c.q.a],'good');
+  Pn.innerHTML=`<div class="ptitle"><span class="step">結果</span>${c.resultTitle}</div><div class="outcome ${c.good?'good':'bad'}">${c.resultText}</div>${ex?`<div class="explain">💡 ${ex}</div>`:''}
+    <button class="big next" id="bNext">下一位 👣</button>`;
+  document.getElementById('bNext').onclick=()=>{ dropProps(c); nextPatient(); };
+}
+let owlPlush=null;
+function placeOwlPlush(){ if(owlPlush) return; owlPlush=makeOwl(); owlPlush.scale.setScalar(0.28); owlPlush.position.set(1.5,1.16,2.9); owlPlush.rotation.y=-0.3; scene.add(owlPlush); }
+if(P.owl.step>=OWL_TASKS.length) placeOwlPlush();
+function eventDexHtml(){
+  const ev=Object.keys(EV_INFO).map(k=>{ const n=P.ev[k]||0; const i=EV_INFO[k];
+    return `<div class="evc ${n?'got':''}"><div class="ei">${n?i.icon:'❔'}</div><b>${n?i.zh:'???'}</b>${n?` ×${n}`:''}<div class="et">特徵:${n?i.tell:'還沒遇過'}<br>應對:${n?i.how:'?'}</div></div>`; }).join('');
+  const owl=`<div class="evc ${P.owl.step?'got':''}"><div class="ei">🦉</div><b>貓頭鷹老教授</b> 任務 ${P.owl.step}/${OWL_TASKS.length}<div class="et">每天第一次進門診時來。先給他要的飲料,再完成他拜託的事。${P.owl.step>=OWL_TASKS.length?'<br>🎓 已拿到感謝狀!':''}</div></div>`;
+  const an=RAR.map(r=>`<div class="evc got"><div class="ei" style="background:${r.col};font-size:14px;font-weight:900;margin-right:4px">${r.zh}</div><b>${r.form}</b><div class="et">特徵:${ANOM_INFO[r.key].tell}<br>應對:${ANOM_INFO[r.key].how}</div></div>`).join('');
+  return `<h3 style="margin:14px 0 6px">✨ 特別訪客</h3><div class="evg">${ev}${owl}</div><h3 style="margin:14px 0 6px">📒 異常的特徵與應對</h3><div class="evg">${an}</div>`;
+}
+
+function goHome(){
+  lockStop();
+  const c=S.cur;
+  if(c && c.props) dropProps(c);
+  if(c && c.a && c.a!==ghostObj) scene.remove(c.a);
+  if(ghostObj){ scene.remove(ghostObj); ghostObj=null; }
+  S.cur=null; S.busy=false; S.hint=false; S.phase='menu'; camZoom=0; cctvShowTrue=false; shutterTarget=4.9;
+  S.pcount=0; S.sinceGhost=2; S.ghosts.length=0;
+  document.querySelectorAll('.ov').forEach(o=>o.classList.add('hidden'));
+  document.getElementById('panel').innerHTML='';
+  document.getElementById('modeTag').textContent='候診室';
+  hud(); document.getElementById('ovIntro').classList.remove('hidden');
+}
+document.getElementById('btnHome').onclick=goHome;
+/* ---------- scope (which lessons / which grammar) ---------- */
+const RANGE_ZH={midterm:'期中',final:'期末'};
+const allLessons=[...new Set(ALLV.map(v=>v.l))].sort((a,b)=>a-b);
+const allRanges=[...new Set(GQ.map(q=>q.range))];
+if(!P.scope) P.scope={lessons:[],range:allRanges.includes('final')?'final':(allRanges[0]||''),types:[]};
+function applyScope(){
+  const L=new Set(P.scope.lessons); VOCAB=L.size?ALLV.filter(v=>L.has(v.l)):ALLV.slice(); if(!VOCAB.length) VOCAB=ALLV.slice();
+  const T=new Set(P.scope.types); QUESTIONS=GQ.filter(q=>(!P.scope.range||q.range===P.scope.range)&&(!T.size||T.has(q.type))); if(!QUESTIONS.length) QUESTIONS=GQ.slice();
+  wdeck=[]; deck=[];
+  const ls=P.scope.lessons.slice().sort((a,b)=>a-b);
+  const lt=!ls.length?'全部課程':(ls.length>3&&ls[ls.length-1]-ls[0]===ls.length-1?`第 ${ls[0]}–${ls[ls.length-1]} 課`:'第 '+ls.join('、')+' 課');
+  document.getElementById('wScope').textContent=`${lt}・${VOCAB.length} 字`;
+  const tl=P.scope.types.length?P.scope.types.map(k=>(GTYPES.find(t=>t.key===k)||{label:k}).label).join('、'):'全部題型';
+  document.getElementById('gScope').textContent=`${RANGE_ZH[P.scope.range]||P.scope.range}・${tl}・${QUESTIONS.length} 題`;
+}
+function openScope(which){
+  const b=document.getElementById('scopeBody'); document.getElementById('scopeTitle').textContent=which==='word'?'📚 單字門診:選課':'📚 文法門診:選範圍';
+  const draw=()=>{
+    if(which==='word'){ const L=new Set(P.scope.lessons);
+      b.innerHTML=`<p>可以複選;都不選就是全部課程。</p><div class="row" style="justify-content:flex-start">${allLessons.map(l=>`<button class="lchip ${L.has(l)?'on':''}" data-l="${l}">L${l}・${ALLV.filter(v=>v.l===l).length}</button>`).join('')}</div>
+        <div class="row" style="margin-top:10px;justify-content:flex-start"><button class="chip btn" data-all="1">全部清除(=全部課程)</button></div><p class="note">目前 ${VOCAB.length} 個單字。</p>`;
+      b.querySelectorAll('[data-l]').forEach(x=>x.onclick=()=>{ const l=+x.dataset.l; const i=P.scope.lessons.indexOf(l); if(i>=0) P.scope.lessons.splice(i,1); else P.scope.lessons.push(l); applyScope(); persist(); draw(); });
+      b.querySelector('[data-all]').onclick=()=>{ P.scope.lessons=[]; applyScope(); persist(); draw(); };
+    } else { const T=new Set(P.scope.types); const inR=GQ.filter(q=>q.range===P.scope.range);
+      const types=GTYPES.filter(t=>inR.some(q=>q.type===t.key));
+      b.innerHTML=`<p><b>範圍</b></p><div class="row" style="justify-content:flex-start">${allRanges.map(r=>`<button class="lchip ${P.scope.range===r?'on':''}" data-r="${r}">${RANGE_ZH[r]||r}・${GQ.filter(q=>q.range===r).length} 題</button>`).join('')}</div>
+        <p><b>題型</b>(可以複選;都不選就是全部混合)</p><div class="row" style="justify-content:flex-start">${types.map(t=>`<button class="lchip ${T.has(t.key)?'on':''}" data-t="${t.key}">${t.icon||''} ${esc(t.label)}・${inR.filter(q=>q.type===t.key).length}</button>`).join('')}</div>
+        <div class="row" style="margin-top:10px;justify-content:flex-start"><button class="chip btn" data-all="1">全部混合</button></div><p class="note">目前 ${QUESTIONS.length} 題。</p>`;
+      b.querySelectorAll('[data-r]').forEach(x=>x.onclick=()=>{ P.scope.range=x.dataset.r; P.scope.types=[]; applyScope(); persist(); draw(); });
+      b.querySelectorAll('[data-t]').forEach(x=>x.onclick=()=>{ const k=x.dataset.t; const i=P.scope.types.indexOf(k); if(i>=0) P.scope.types.splice(i,1); else P.scope.types.push(k); applyScope(); persist(); draw(); });
+      b.querySelector('[data-all]').onclick=()=>{ P.scope.types=[]; applyScope(); persist(); draw(); };
+    } };
+  draw(); document.getElementById('ovScope').classList.remove('hidden');
+}
+document.getElementById('saveNote').textContent=HOST?(PARENT?'家長模式:星星不計,圖鑑和任務也不會存。':'星星會加進首頁的星星;圖鑑、今日任務會跟首頁一起同步。'):'這是單獨開的頁面:星星、圖鑑、今日任務只存在這台裝置,不會加進首頁的星星。';
+document.querySelectorAll('.scopebtn').forEach(x=>x.onclick=()=>openScope(x.dataset.scope));
+document.querySelectorAll('#ovScope [data-close]').forEach(x=>x.onclick=()=>x.closest('.ov').classList.add('hidden'));
+applyScope();
+document.getElementById('btnToday').onclick=openToday;
+if(HOST){ const ba=document.getElementById('btnApp'); ba.hidden=false; ba.onclick=()=>{ goHome(); hostPost({type:'clinic-home'}); }; }
+if(PARENT) document.getElementById('modeTag').textContent='🔧 家長模式(不計星星)';
+if(HOST && !PARENT) document.getElementById('stars').parentNode.firstChild.textContent='🎃 本季 ';
+/* ---------- study: flashcards + reference (browse only) ---------- */
+const FL={lesson:0, hist:[], i:-1, auto:false, autoTok:0};
+const lessonsAll=[...new Set(ALLV.map(v=>v.l))].sort((a,b)=>a-b);
+function speakAt(text,lang,rate){ return new Promise(res=>{ if(!('speechSynthesis' in window)) return res(); const u=new SpeechSynthesisUtterance(text); u.lang=lang||'en-US'; u.rate=rate||0.9; u.onend=res; u.onerror=res; speechSynthesis.speak(u); }); }
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+function flPool(){ return FL.lesson?ALLV.filter(v=>v.l===FL.lesson):ALLV; }
+function flNext(){ const pool=flPool(); if(FL.i<FL.hist.length-1){ FL.i++; } else { let w; do{ w=pool[Math.floor(Math.random()*pool.length)]; }while(pool.length>1 && FL.hist[FL.i]===w); FL.hist.push(w); FL.i=FL.hist.length-1; } flRender(true); }
+function flPrev(){ if(FL.i>0){ FL.i--; flRender(true); } }
+function flRender(say){
+  const w=FL.hist[FL.i]; const b=document.getElementById('flashBody');
+  b.innerHTML=`<div class="row">${[0,...lessonsAll].map(l=>`<button class="lchip ${FL.lesson===l?'on':''}" data-l="${l}">${l?'L'+l:'全部'}</button>`).join('')}</div>
+  <div class="fc"><div class="ls">Lesson ${w.l}</div><div class="en">${esc(w.en)}</div><div class="zh">${esc(w.zh)}</div></div>
+  <div class="row"><button class="chip btn" id="fPrev">⬅️ 上一張</button><button class="chip btn" id="fSay">🔊</button><button class="chip btn" id="fSlow">🐢 慢速</button><button class="chip btn" id="fAuto" style="background:${FL.auto?'#7fdc8a':''}">🔁 自動播放${FL.auto?'中':''}</button><button class="chip btn" id="fNext">下一張 ➡️</button></div>`;
+  b.querySelectorAll('[data-l]').forEach(x=>x.onclick=()=>{ FL.lesson=+x.dataset.l; FL.hist=FL.hist.slice(0,FL.i+1); flStopAuto(); flNext(); });
+  document.getElementById('fPrev').onclick=()=>{ flStopAuto(); flPrev(); };
+  document.getElementById('fNext').onclick=()=>{ flStopAuto(); flNext(); };
+  document.getElementById('fSay').onclick=()=>{ speechSynthesis.cancel(); speakAt(w.en); };
+  document.getElementById('fSlow').onclick=()=>{ speechSynthesis.cancel(); speakAt(w.en,'en-US',0.45); };
+  document.getElementById('fAuto').onclick=()=>{ FL.auto?flStopAuto():flStartAuto(); flRender(false); };
+  if(say && !FL.auto){ speechSynthesis.cancel(); speakAt(w.en).then(()=>wait(1200)).then(()=>{ if(FL.hist[FL.i]===w && !FL.auto) speakAt(w.en,'en-US',0.45); }); }
+}
+function flStopAuto(){ FL.auto=false; FL.autoTok++; if('speechSynthesis' in window) speechSynthesis.cancel(); }
+async function flStartAuto(){
+  FL.auto=true; const tok=++FL.autoTok; const alive=()=>FL.auto && FL.autoTok===tok && !document.getElementById('ovFlash').classList.contains('hidden');
+  for(let round=0; round<3; round++){
+    const order=flPool().slice().sort(()=>Math.random()-.5);
+    for(const w of order){
+      if(!alive()) return; FL.hist.push(w); FL.i=FL.hist.length-1; flRender(false);
+      speechSynthesis.cancel(); await speakAt(w.en); await wait(350);
+      for(const ch of w.en.replace(/ /g,'')){ if(!alive()) return; await speakAt(ch,'en-US',0.9); await wait(150); }
+      if(!alive()) return; await wait(300); await speakAt(w.en); await wait(300);
+      if(!alive()) return; await speakAt(w.zh,'zh-TW',0.95); await wait(900);
+    }
+  }
+  FL.auto=false; if(!document.getElementById('ovFlash').classList.contains('hidden')) flRender(false);
+}
+function openFlash(){ if(HOST){ hostPost({type:'clinic-open',screen:'flash'}); return; } if(isLocked()) return lockedMsg(); FL.hist=[]; FL.i=-1; document.getElementById('ovFlash').classList.remove('hidden'); flNext(); }
+const TOK=['#7fdc8a','#7cc8ff','#ffd35c','#ff9fb0','#ff8a73','#c9a8ff'];
+let refDeck='words';
+function openRef(){ if(HOST){ hostPost({type:'clinic-open',screen:'reference'}); return; } if(isLocked()) return lockedMsg(); document.getElementById('ovRef').classList.remove('hidden'); refRender(); }
+function refRender(){
+  const b=document.getElementById('refBody');
+  const decks=[{id:'words',icon:'📚',title:'課程單字總表(第 10–18 課)'},...REF.decks.map(d=>({id:d.id,icon:d.icon,title:d.title}))];
+  let h=`<div class="row">${decks.map(d=>`<button class="lchip ${refDeck===d.id?'on':''}" data-d="${d.id}">${d.icon} ${esc(d.title)}</button>`).join('')}</div>`;
+  if(refDeck==='words'){
+    h+=lessonsAll.map(l=>`<div class="rg"><h3>Lesson ${l}</h3><div class="wl">${ALLV.filter(v=>v.l===l).map(v=>`<div class="wi"><span><b>${esc(v.en)}</b><br>${esc(v.zh)}</span><button class="s" data-say="${esc(v.en)}">🔊</button></div>`).join('')}</div></div>`).join('');
+  } else {
+    const d=REF.decks.find(x=>x.id===refDeck);
+    h+=d.groups.map((g,gi)=>`<div class="rg" style="border-left:10px solid ${TOK[gi%TOK.length]}"><h3>${esc(g.name)}</h3><div class="wl">${g.pairs.map(([a,c])=>`<div class="wi"><span><b>${esc(a)}</b> → <b>${esc(c)}</b></span><button class="s" data-say="${esc(a.split('/')[0]+', '+c.split('(')[0])}">🔊</button></div>`).join('')}</div></div>`).join('');
+    if(d.tip) h+=`<div class="rg" style="background:#fff6d6"><h3>💡 ${esc(d.tip.text)}</h3>${esc(d.tip.example||'')}</div>`;
+  }
+  b.innerHTML=h;
+  b.querySelectorAll('[data-d]').forEach(x=>x.onclick=()=>{ refDeck=x.dataset.d; refRender(); });
+  b.querySelectorAll('[data-say]').forEach(x=>x.onclick=()=>{ speechSynthesis.cancel(); speakAt(x.dataset.say); });
+}
+document.getElementById('tFlash').onclick=openFlash;
+document.getElementById('tRef').onclick=openRef;
+document.getElementById('tDex').onclick=()=>document.getElementById('btnDex').click();
+document.querySelectorAll('#ovFlash [data-close],#ovRef [data-close]').forEach(b=>b.onclick=()=>{ flStopAuto(); b.closest('.ov').classList.add('hidden'); });
+/* cross-tab lock: while a word clinic runs in one tab, other tabs can't open flashcards/reference */
+const LOCK_KEY='night-clinic-lock'; const TAB=Math.random().toString(36).slice(2); let lockTimer=null;
+function lockStart(){ if(HOST){ hostPost({type:'clinic-lock',on:true}); return; } lockStop(); const beat=()=>{ try{ localStorage.setItem(LOCK_KEY,JSON.stringify({tab:TAB,t:Date.now()})); }catch(e){} }; beat(); lockTimer=setInterval(beat,10000); }
+function lockStop(){ if(HOST){ hostPost({type:'clinic-lock',on:false}); return; } if(lockTimer){ clearInterval(lockTimer); lockTimer=null; try{ const o=JSON.parse(localStorage.getItem(LOCK_KEY)||'null'); if(o && o.tab===TAB) localStorage.removeItem(LOCK_KEY); }catch(e){} } }
+function isLocked(){ if(HOST) return false; try{ const o=JSON.parse(localStorage.getItem(LOCK_KEY)||'null'); return !!(o && o.tab!==TAB && Date.now()-o.t<35000); }catch(e){ return false; } }
+function lockedMsg(){ applyLock(); }
+function applyLock(){ const L=isLocked(); ['tFlash','tRef'].forEach(id=>document.getElementById(id).disabled=L); document.getElementById('lockMsg').hidden=!L;
+  if(L){ ['ovFlash','ovRef'].forEach(id=>{ const o=document.getElementById(id); if(!o.classList.contains('hidden')){ flStopAuto(); o.classList.add('hidden'); } }); } }
+window.addEventListener('storage',e=>{ if(e.key===LOCK_KEY) applyLock(); });
+setInterval(applyLock,5000); applyLock();
+window.addEventListener('pagehide',lockStop);
+// physical keyboard for hard mode (tablet keyboard / computer)
+document.addEventListener('keydown',e=>{ if((S.phase!=='fix'&&S.phase!=='ghost'&&S.phase!=='event') || S.diff!=='hard' || !S.cur || S.cur.kind!=='word' || !document.querySelector('.kb')) return;
+  if(!document.querySelectorAll('.ov:not(.hidden)').length){ const k=e.key;
+    if(/^[a-zA-Z]$/.test(k)) typeKey(k.toLowerCase()); else if(k===' ') typeKey(' '); else if(k==='Backspace') typeKey('⌫'); else if(k==='Enter') typeKey('✓'); else return; e.preventDefault(); } });
+document.getElementById('bParent').onclick=openParent;
+document.getElementById('bTask').onclick=()=>startShift('word',P.task.diff);
+document.querySelectorAll('#ovParent [data-close]').forEach(b=>b.onclick=()=>b.closest('.ov').classList.add('hidden'));
+document.querySelectorAll('#ovToday [data-close],#ovGoal [data-close]').forEach(b=>b.onclick=()=>b.closest('.ov').classList.add('hidden'));
+function startShift(mode,diff){ ac(); S.owlTried=false; if(mode==='word') lockStart(); else lockStop(); S.mode=mode; if(diff) S.diff=diff; document.getElementById('ovIntro').classList.add('hidden');
+  document.getElementById('modeTag').textContent = mode==='grammar'?'💊 文法門診':`🩺 單字門診・${DIFF[S.diff].zh}`;
+  say(mode==='grammar'?'晚安小獸醫,今晚是文法門診 🔦':`今晚是單字門診(${DIFF[S.diff].zh}),矯正方式:${DIFF[S.diff].fix}`,'🦔',3600); nextPatient(); }
+document.querySelectorAll('[data-start]').forEach(b=>b.onclick=()=>startShift(b.dataset.start,b.dataset.diff));
+/* ---------- loop ---------- */
+const clock=new THREE.Clock(); const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+let cctvShowTrue=false;
+function animate(c,dt,time){
+  const u=c.userData; const ph=u.phase;
+  u.bob.position.y=Math.abs(Math.sin(time*2+ph))*0.04;
+  u.head.rotation.z=Math.sin(time*1.3+ph)*0.05;
+  if(u.revealed){ u.revealT+=dt;
+    if(Math.random()<0.06){ u.head.rotation.z=(Math.random()-.5)*0.7; u.neck.rotation.x=(Math.random()-.5)*0.3; }
+    if(u.mouth){ u.mouthOpen=Math.max(u.mouthOpen,Math.min(1,u.revealT/1.4)); }      // opens slowly
+    if(u.stretch){ const k=Math.min(1,u.revealT/1.5); u.neck.position.y=1.3+k*0.75; u.arms.forEach(g=>g.scale.y=1+k*1.8); u.stalk.visible=k>0.02; u.stalk.scale.y=Math.max(.01,k*0.75+0.3); u.stalk.position.y=1.15+(k*0.75+0.3)/2; }
+  }
+  if(u.mouth){ u.mouth.scale.y=0.05+0.95*u.mouthOpen; }
+  const bl=u.sleep?.12:(((time+ph)%4.2)<.12?.15:1); u.eyes.forEach(e=>e.scale.y=bl);
+  const a=u.anim; if(!a) return; a.t+=dt; const k=Math.max(0,Math.min(a.t/a.dur,1)); const e=ease(k);
+  c.position.lerpVectors(a.from,a.to,e); c.position.y=Math.abs(Math.sin(k*Math.PI*5))*0.2;
+  const d=new THREE.Vector3().subVectors(a.to,a.from); c.rotation.y=k<1?Math.atan2(d.x,d.z):0;
+  if(a.grow) c.scale.setScalar(Math.min(1,k*4)); if(a.shrink) c.scale.setScalar(Math.max(.01,1-Math.max(0,k-.7)/.3));
+  if(k>=1){ c.position.y=0; c.rotation.y=0; u.anim=null; if(a.shrink){ scene.remove(c); leaving=leaving.filter(x=>x!==c); } }
+}
+const camLook=new THREE.Vector3(); const monPos=new THREE.Vector3(3.0,1.8,6.2), monLook=new THREE.Vector3(3.0,1.74,3.7);
+function loop(){
+  const dt=Math.min(clock.getDelta(),.05), time=clock.elapsedTime;
+  const b=camera.userData.base;
+  // normal view, or zoom onto the CCTV monitor while the hint is used
+  if(camZoom>0){ camZoom-=dt; if(camZoom<=0) cctvShowTrue=false; }
+  const zk = camZoom>0 ? Math.min(1,(3.2-camZoom)/0.5, camZoom/0.5) : 0;
+  const pos=new THREE.Vector3(b.x+Math.sin(time*.2)*.08,b.y+Math.sin(time*.3)*.03,b.z).lerp(monPos,zk);
+  camera.position.copy(pos); camLook.copy(camTarget).lerp(monLook,zk); camera.lookAt(camLook);
+  scene.children.slice().forEach(c=>{ if(c.userData && c.userData.bob) animate(c,dt,time); });
+  if(ghostObj){ const g=ghostObj, u=g.userData; g.position.y=u.base+Math.sin(time*2)*0.12; g.rotation.z=Math.sin(time*1.3)*0.08;
+    if(u.fadeIn!==undefined && u.fadeIn<1){ u.fadeIn=Math.min(1,u.fadeIn+dt*1.2); g.scale.setScalar(u.fadeIn); }
+    if(u.fadeOut!==undefined){ u.fadeOut+=dt; g.scale.setScalar(Math.max(.01,1-u.fadeOut)); g.position.y+=u.fadeOut*1.5; if(u.fadeOut>=1){ scene.remove(g); ghostObj=null; } } }
+  shutter.position.y+=(shutterTarget-shutter.position.y)*Math.min(1,dt*9);
+  let on=1; if(flickerT>0){ flickerT-=dt; on=Math.random()<.45?.08:1; } else if(Math.random()<.004){ on=.5; }
+  tubeL.intensity=26*on; tubes[0].material.emissiveIntensity=2.2*on;
+  for(let i=parts.length-1;i>=0;i--){ const s=parts[i]; s.userData.life-=dt; s.position.addScaledVector(s.userData.v,dt); s.userData.v.y-=.6*dt; s.material.opacity=Math.max(0,s.userData.life/1.4); if(s.userData.life<=0){ scene.remove(s); parts.splice(i,1);} }
+  // CCTV: sees layer 0, plus layer 1 (true forms) while the hint is active; the legendary box face always shows up there
+  cctvCam.layers.set(0); if(cctvShowTrue) cctvCam.layers.enable(1);
+  const fk=S.cur&&S.cur.form&&S.cur.form.key; if(!(cctvShowTrue&&(fk==='mouth'||fk==='multi'))) cctvCam.layers.enable(2); if(!(cctvShowTrue&&fk==='multi')) cctvCam.layers.enable(3);
+  if((Math.floor(time*30)%2)===0 || camZoom>0){ scr.visible=false; renderer.setRenderTarget(rt); renderer.render(scene,cctvCam); renderer.setRenderTarget(null); scr.visible=true; }
+  for(let i=props.length-1;i>=0;i--){ if(props[i].update(dt,time)===false){ scene.remove(props[i].obj); props.splice(i,1); } }
+  renderer.render(scene,camera); requestAnimationFrame(loop);
+}
+hud(); renderPanel(); loop();
+</script>
+</body>
+</html>

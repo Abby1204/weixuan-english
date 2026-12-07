@@ -274,6 +274,10 @@
   .node.n4 .icon{ background:color-mix(in srgb, var(--lavender) 28%, var(--cream)); }
   .node.n5 .icon{ background:color-mix(in srgb, var(--pink) 24%, var(--cream)); }
   .node.n6 .icon{ background:color-mix(in srgb, var(--ok) 26%, var(--cream)); }
+  .node.n7 .icon{ background:color-mix(in srgb, var(--sky) 30%, var(--cream)); }
+  body:has(#screen-clinic:not([hidden])){ overflow:hidden; }
+  #screen-clinic:not([hidden]){ position:fixed; inset:0; z-index:50; display:flex; flex-direction:column; background:#141a33; }
+  .clinic-frame{ display:block; flex:1; width:100%; border:0; background:#141a33; }
   /* 寫句子 takes the whole screen on a tablet: one slim bar + the page, and only one scroll (the page's own) */
   body:has(#screen-sentence:not([hidden])){ overflow:hidden; }
   #screen-sentence:not([hidden]){ position:fixed; inset:0; z-index:50; display:flex; flex-direction:column; background:var(--cream); }
@@ -741,6 +745,11 @@
         <h3>寫句子</h3>
         <p>Sentences · 照考卷題型寫完整句子,寫錯有提示和錯題本</p>
       </button>
+      <button class="node n7" onclick="openActivity('clinic')">
+        <div class="icon">🏥</div>
+        <h3>夜班診所</h3>
+        <p>Night Clinic · 找出英文錯掉的異常病人,收集變異圖鑑</p>
+      </button>
       <button class="node n5" onclick="openActivity('reference')">
         <div class="icon">📋</div>
         <h3>補充資料</h3>
@@ -825,6 +834,11 @@
     <button class="backbtn" onclick="goHome()">← 回首頁</button>
     <div class="chiprow" id="referenceDeckChips"></div>
     <div id="referenceContent"></div>
+  </section>
+
+  <!-- NIGHT CLINIC (clinic.html in an iframe; stars come back through postMessage, its own progress is kept in save.clinic) -->
+  <section class="screen" id="screen-clinic" hidden>
+    <iframe class="clinic-frame" id="clinicFrame" title="夜班診所" allow="autoplay"></iframe>
   </section>
 
   <!-- SENTENCE WRITING (standalone page in an iframe; its answers live in that page's own localStorage, no stars) -->
@@ -2140,7 +2154,7 @@ function goHome(){
   pullCloudData();
 }
 function showScreen(name){
-  ['home','flash','quiz','spell','grammar','reference','sentence'].forEach(s=>{
+  ['home','flash','quiz','spell','grammar','reference','sentence','clinic'].forEach(s=>{
     document.getElementById('screen-'+s).hidden = (s !== name);
   });
   if(name === 'spell') spellLockStart(); else spellLockStop();
@@ -2154,6 +2168,12 @@ function openActivity(name, lockChecked){
   }
   if(name === 'grammar'){ openGrammarMode(); return; }
   if(name === 'reference'){ openReference(); return; }
+  if(name === 'clinic'){
+    const f = document.getElementById('clinicFrame');
+    if(!f.getAttribute('src')) f.setAttribute('src', 'clinic.html');
+    else clinicPost(clinicInitMsg());
+    showScreen('clinic'); return;
+  }
   if(name === 'sentence'){
     const f = document.getElementById('sentenceFrame');
     if(!f.getAttribute('src')) f.setAttribute('src', 'sentence-practice.html');
@@ -3214,6 +3234,42 @@ window.addEventListener('message', ev=>{
   }
   refreshSentenceStars();
   f.contentWindow.postMessage({type:'sentence-star', id:d.id, status}, '*');
+});
+
+/* ================= NIGHT CLINIC (iframe) =================
+   clinic.html runs standalone too (then it keeps everything in its own localStorage and gives no
+   stars). Inside the app it talks to us through postMessage:
+     clinic-hello            -> we answer clinic-init {mode, stars, season, cap, data, vocab, grammar, types}
+     clinic-star {n, id}     -> addStars(n) in 蔚瑄模式 only; answer clinic-stars
+     clinic-save {data}      -> save.clinic = data (synced with the rest of save); ignored in parent mode
+     clinic-lock {on}        -> spelling lock while a word clinic round is on screen
+     clinic-open {screen}    -> open our flashcards / reference (the usual lock check applies)
+     clinic-pw {pw}          -> answer clinic-pw-result {ok} against config.parentPassword
+     clinic-home             -> back to the home screen */
+function clinicPost(msg){ const f = document.getElementById('clinicFrame'); if(f && f.contentWindow) f.contentWindow.postMessage(msg, '*'); }
+function clinicInitMsg(){
+  const vicky = currentMode === 'vicky';
+  return { type:'clinic-init', mode: vicky ? 'vicky' : 'parent', stars: save.stars, season: seasonStars(),
+    cap: config.grammarStarCap, data: vicky ? (save.clinic || null) : null,
+    vocab: lessonNumberList().map(n=>({l:n, words:getLessonWords(n)})).filter(x=>x.words.length), grammar: GRAMMAR, types: GRAMMAR_TYPES };
+}
+window.addEventListener('message', ev=>{
+  const f = document.getElementById('clinicFrame');
+  const d = ev.data;
+  if(!f || ev.source !== f.contentWindow || !d || typeof d.type !== 'string' || d.type.indexOf('clinic-') !== 0) return;
+  const vicky = currentMode === 'vicky';
+  if(d.type === 'clinic-hello'){ clinicPost(clinicInitMsg()); return; }
+  if(d.type === 'clinic-star'){
+    const n = Math.max(0, Math.min(3, Number(d.n) || 0));
+    if(vicky && n) addStars(n);
+    clinicPost({type:'clinic-stars', mode: vicky ? 'vicky' : 'parent', stars: save.stars, season: seasonStars()});
+    return;
+  }
+  if(d.type === 'clinic-save'){ if(vicky && d.data && typeof d.data === 'object'){ save.clinic = d.data; saveSave(); } return; }
+  if(d.type === 'clinic-lock'){ if(d.on) spellLockStart(); else spellLockStop(); return; }
+  if(d.type === 'clinic-open'){ if(d.screen === 'flash' || d.screen === 'reference') openActivity(d.screen); return; }
+  if(d.type === 'clinic-pw'){ clinicPost({type:'clinic-pw-result', ok: d.pw === config.parentPassword}); return; }
+  if(d.type === 'clinic-home'){ goHome(); return; }
 });
 
 /* ================= REFERENCE (browse-only) ================= */

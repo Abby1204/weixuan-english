@@ -120,8 +120,8 @@ resetting to defaults (Abby's real stars/combo/streak must never be wiped).
 
 ## App structure
 
-Six home-screen activities. The first five read from a shared `save`/`config` state that
-syncs to Supabase; the sixth (寫句子) is a standalone page:
+Seven home-screen activities. The first five read from a shared `save`/`config` state that
+syncs to Supabase; 寫句子 and 夜班診所 are standalone pages loaded in an iframe:
 
 1. **單字卡 Flashcards** — random-order browsing (no fixed sequence, ⬅️/➡️ with history
    for back/forward), auto-plays pronunciation twice per card (normal speed, then 1.5s
@@ -188,6 +188,27 @@ syncs to Supabase; the sixth (寫句子) is a standalone page:
    2026-12-05: "答對還是要算獎勵 只是一題只給一次"). Opened standalone it gives no stars. Deploy it next to `index.html`
    (and as a companion file on the Artifact). Also published on its own as Artifact
    `aba5e55b-498c-4c0c-9d63-ccdbd9b06821`.
+
+7. **🏥 夜班診所 Night Clinic** — added 2026-12-07. `clinic.html` is a **standalone, full HTML
+   page** (Three.js 0.160 from jsdelivr via importmap) loaded into an `<iframe>` on `screen-clinic`.
+   Night-shift reception game: patients carry an English word/grammar sentence; wrong ones are
+   "anomalies" (big mouth / hollow eyes / multi-eye / box face = 普通/稀有/史詩/傳說) you shut out and
+   correct to collect into a dex (12 animals × 4, plus 3% 🌟 shiny). Special visitors (別看它,
+   貪吃怪, 暈倒病人, 霧團) and a daily owl-professor quest (6 tasks). Abby's rules: Halloween-level
+   spooky only (no gore, no jump scares); no copying the Roblox "Animal Hospital" characters; the
+   📹 CCTV hint gives no star/combo; no mechanic may *reset* combo besides a plain wrong answer;
+   difficulty is chosen up front (hard = keyboard typing, no hints); daily task = N **distinct**
+   words at a chosen difficulty (default 20 at 困難). Protocol with the app (`clinic-*`
+   postMessage, see the comment above the handler in `english-forest.html`): `clinic-hello` →
+   `clinic-init` (mode, season stars, grammarStarCap, `save.clinic`, effective lessons, grammar);
+   `clinic-star` → `addStars(1)` (蔚瑄模式 only; grammar keeps the per-question cap inside the
+   clinic); `clinic-save` → `save.clinic` (dex, daily task, scope, owl, events; synced with save;
+   ignored in parent mode); `clinic-lock` → spelling lock; `clinic-open` → app's flashcards /
+   reference; `clinic-pw` → checked against `config.parentPassword` (clinic 家長設定);
+   `clinic-home`. Opened on its own it fetches the JSON files itself, keeps progress in
+   localStorage `night-clinic-v1` and gives no stars. Debug URL params: `?demo=mouth|hollow|multi|box`,
+   `?ev=look|bed|faint|fog|owl`, `?kind=<animal>`. Deploy next to `index.html` (and as a companion
+   file on the Artifact).
 
 ## Content model
 
