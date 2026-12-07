@@ -91,7 +91,8 @@ mark.good{background:#d7f5e1;color:#23874a}
 
 .pick{display:grid;gap:10px;margin:12px 0 4px}
 .rules{border:2.5px dashed var(--line);border-radius:14px;padding:6px 10px;margin:6px 0}.rules summary{font-weight:900;cursor:pointer}
-.study{background:#e3f6ff;margin-top:10px}.stiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.study{background:#e3f6ff;margin-top:10px}.stiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.shopgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}.sitem{border:2.5px solid var(--line);border-radius:14px;background:#fff;padding:6px;text-align:center;display:flex;flex-direction:column;gap:4px;align-items:center}.sitem.owned{background:#eafbe9}.sitem.lockd{background:#e7e2ef;color:#7a7088}.sitem .si{font-size:28px;line-height:1}.sitem .sn{font-weight:900;font-size:13.5px}
 .tile2{border:3px solid var(--line);box-shadow:0 4px 0 var(--line);border-radius:16px;background:#fff;font-weight:900;font-size:15px;padding:8px 4px;color:var(--line);font-family:"Noto Sans TC"}
 .tile2 span{display:block;font-size:30px}.tile2:disabled{opacity:.4;filter:grayscale(1)}
 .evg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
@@ -142,6 +143,7 @@ mark.good{background:#d7f5e1;color:#23874a}
     <div class="chips">
             <span class="chip">⭐ <b id="stars">0</b></span>
       <span class="chip">🔥 <b id="combo">0</b></span>
+      <span class="chip">🪙 <b id="cpChip">0</b></span>
       <button class="chip btn" id="btnToday" style="background:#ffd1e8">🎯 今日 <b id="todayChip">0/20</b></button>
       <button class="chip btn" id="btnHome" style="background:#9be7d6">🏠 候診室</button>
       <button class="chip btn" id="btnDex">📖 圖鑑 <b id="dexCount">0</b>/48</button>
@@ -174,6 +176,7 @@ mark.good{background:#d7f5e1;color:#23874a}
         <button class="tile2" id="tFlash"><span>📇</span>單字卡</button>
         <button class="tile2" id="tRef"><span>📋</span>補充資料</button>
         <button class="tile2" id="tDex"><span>📖</span>圖鑑</button>
+        <button class="tile2" id="tShop"><span>🛍️</span>配件 🪙<b id="cpTile">0</b></button>
       </div><div class="lockmsg" id="lockMsg" hidden>🔒 另一個分頁正在看單字門診,先把那邊看完喔</div></div>
     <p class="note">「答對」= 第一次就判斷對、或在看到答案前改對;看了監視器的那題不算。<span id="saveNote"></span>有音效,建議開聲音。</p>
   </div>
@@ -187,6 +190,7 @@ mark.good{background:#d7f5e1;color:#23874a}
 <div class="ov hidden" id="ovToday"><div class="box"><h2>🎯 今日任務</h2><div id="todayBody"></div><button class="big next" data-close>關閉</button></div></div>
 <div class="ov hidden" id="ovGoal"><div class="box rcard"><h2>🎉 今日任務完成!</h2><p id="goalText"></p><p style="font-size:44px;margin:6px 0">🏆🦔</p><button class="big next" data-close>繼續值班</button></div></div>
 <div class="ov hidden" id="ovParent" style="z-index:30"><div class="box"><h2>👩 家長設定</h2><div id="parentBody"></div><button class="big next" data-close>完成</button></div></div>
+<div class="ov hidden wide" id="ovShop"><div class="box"><h2>🛍️ 配件商店</h2><div id="shopBody"></div><button class="big next" data-close>回候診室</button></div></div>
 <div class="ov hidden" id="ovDex"><div class="box"><h2>📖 變異圖鑑</h2><div id="dexBody"></div><button class="big next" data-close>關閉</button></div></div>
 <div class="ov hidden" id="ovCatch"><div class="box rcard" id="catchBody"></div></div>
 <div class="pop" id="pop">+1 ⭐</div>
@@ -492,6 +496,7 @@ let P={task:{n:20,diff:'hard'}, days:{}, w:{}}; let canSave=true;
 try{ const o=HOST?(INIT && !PARENT ? INIT.data : null):JSON.parse(localStorage.getItem(SAVE_KEY)||'null');
   if(o){ P=Object.assign(P,o); if(!o.task) P.task={n:20,diff:'hard'}; delete P.goal; if(o.dex) S.dex=o.dex; if(o.sinceRare) S.sinceRare=o.sinceRare; if(!HOST && o.stars) S.stars=o.stars; } }catch(e){ canSave=false; }
 if(HOST) S.stars=(INIT && !PARENT)?INIT.season:0;
+if(HOST && PARENT && INIT && INIT.task) P.task=Object.assign({},INIT.task);
 let persistT=null;
 function persist(){
   const keep=Object.keys(P.days).sort().slice(-40); const days={}; keep.forEach(k=>days[k]=P.days[k]); P.days=days;
@@ -516,7 +521,7 @@ function record(c,ok){
   if(c.kind==='word' && !c.hintOnly){ const st=P.w[c.w.en]||(P.w[c.w.en]=[0,0]); st[ok?0:1]++; }
   if(ok && c.kind==='word' && c.type!=='ghost' && S.diff===P.task.diff && !d.tw[c.w.en]){
     d.tw[c.w.en]=1; const k=taskDone();
-    if(!d.done && k>=P.task.n){ d.done=true; setTimeout(()=>{ document.getElementById('goalText').innerHTML=`今天在${DZ[P.task.diff]}模式答對了 <b>${k}</b> 個不同的單字!<br>可以拿給媽媽看 📸`; document.getElementById('ovGoal').classList.remove('hidden'); SFX.rare(); },1400); }
+    if(!d.done && k>=P.task.n){ d.done=true; showGoal(); }
     else if(!d.done) setTimeout(()=>say(`🎯 今日任務 ${k}/${P.task.n}`,'🦔',1800),2300);
   }
   persist(); hud();
@@ -555,13 +560,19 @@ function openParent(){ if(!parentOK) return askPw(openParent);
     <div class="row" style="justify-content:flex-start;margin-top:6px"><button class="chip btn" id="owlAgain">今天讓他再來一次</button><button class="chip btn" id="owlBack" ${P.owl.step?'':'disabled'}>任務退回一格</button></div>
     <p class="note">按了之後,下一位病人就是教授。</p></div>`;
   document.getElementById('ovParent').classList.remove('hidden');
-  document.getElementById('pMinus').onclick=()=>{ P.task.n=Math.max(5,P.task.n-5); recheck(); };
-  document.getElementById('pPlus').onclick=()=>{ P.task.n=Math.min(VOCAB.length,P.task.n+5); recheck(); };
+  document.getElementById('pMinus').onclick=()=>{ P.task.n=Math.max(5,P.task.n-5); taskChanged(); };
+  document.getElementById('pPlus').onclick=()=>{ P.task.n=Math.min(VOCAB.length,P.task.n+5); taskChanged(); };
   document.getElementById('owlAgain').onclick=()=>{ P.owl.day=''; S.owlTried=false; persist(); openParent(); };
   document.getElementById('owlBack').onclick=()=>{ if(P.owl.step>0){ P.owl.step--; P.owl.day=''; S.owlTried=false; if(P.owl.step<OWL_TASKS.length && owlPlush){ scene.remove(owlPlush); owlPlush=null; } persist(); openParent(); } };
-  b.querySelectorAll('[data-pd]').forEach(x=>x.onclick=()=>{ if(P.task.diff!==x.dataset.pd){ P.task.diff=x.dataset.pd; day().tw={}; } recheck(); });
+  b.querySelectorAll('[data-pd]').forEach(x=>x.onclick=()=>{ if(P.task.diff!==x.dataset.pd){ P.task.diff=x.dataset.pd; day().tw={}; } taskChanged(); });
 }
-function recheck(){ const d=day(); d.done=taskDone()>=P.task.n; persist(); hud(); introTask(); openParent(); }
+function taskChanged(){ P.task.at=Date.now(); hostPost({type:'clinic-task',task:Object.assign({},P.task)}); recheck(); }
+function recheck(noPanel){ const d=day(); const was=d.done; d.done=taskDone()>=P.task.n; persist(); hud(); introTask(); if(!noPanel) openParent();
+  if(d.done && !was && !PARENT) showGoal(); }
+function showGoal(){ const k=taskDone(); setTimeout(()=>{ document.getElementById('goalText').innerHTML=`今天在${DZ[P.task.diff]}模式答對了 <b>${k}</b> 個不同的單字!<br>可以拿給媽媽看 📸`; document.getElementById('ovGoal').classList.remove('hidden'); SFX.rare(); },1400); }
+/* task setting changed on another device / by the parent: newer stamp wins */
+hostListeners.push(d=>{ if(d.type!=='clinic-data' || !d.data || !d.data.task) return; const t=d.data.task;
+  if((t.at||0)<=(P.task.at||0)) return; if(t.diff!==P.task.diff) day().tw={}; P.task=Object.assign({},t); recheck(true); });
 function introTask(){ const el=document.getElementById('introTask'); if(!el) return; const d=day(); el.innerHTML=`🎯 <b>今日任務</b>:${taskLabel()}<br>目前 <b>${taskDone()}</b> / ${P.task.n} ${d.done?'✅ 完成!':''}`; const bt=document.getElementById('bTask'); if(bt) bt.textContent=`開始今日任務(${DZ[P.task.diff]})`; }
 function hud(){ document.getElementById('todayChip').textContent=`${taskDone()}/${P.task.n}`; introTask(); document.getElementById('stars').textContent=S.stars; document.getElementById('combo').textContent=S.combo; 
   document.getElementById('dexCount').textContent=dexN(); }
@@ -598,7 +609,7 @@ function rollForm(){
 }
 function hearts(){ return '❤️'.repeat(S.hearts)+'🖤'.repeat(3-S.hearts); }
 const DEMO=new URLSearchParams(location.search).get('demo');
-function nextPatient(){
+function nextPatient(){ ringChime();
   if(S.ghosts.length && S.sinceGhost>=2){ S.sinceGhost=0; ghostVisit(); return; }
   if(!S.owlTried && owlDue() && (!EVDEMO||EVDEMO==='owl')){ S.owlTried=true; return owlVisit(); }
   if((EVDEMO && EVDEMO!=='none') || (!EVDEMO && S.sinceEvent>=3 && Math.random()<0.45)){ S.sinceEvent=0; return eventVisit(); }
@@ -696,17 +707,17 @@ function drawTyped(){ const c=S.cur, target=spellKey(c.w.en); let t=S.typed, out
   const el=document.getElementById('typed'); if(el) el.innerHTML=out; }
 function typeKey(k,btn){
   if(S.busy) return; const c=S.cur, hard=S.diff==='hard'; const need=spellKey(c.w.en).replace(/ /g,'').length;
-  if(k==='⌫'){ if(!hard){ const last=document.querySelector('.tile.used:not([data-done])'); const used=[...document.querySelectorAll('.tile.used')]; const lt=used[used.length-1]; if(lt) lt.classList.remove('used'); } S.typed=S.typed.slice(0,-1); drawTyped(); return; }
+  if(k==='⌫'){ if(!hard){ S.tileStack=(S.tileStack||[]).filter(t=>t.isConnected && t.classList.contains('used')); const lt=S.tileStack.pop(); if(lt) lt.classList.remove('used'); } S.typed=S.typed.slice(0,-1); drawTyped(); return; }
   if(k==='✓'){ checkTyped(S.typed); return; }
   if(hard){ S.typed+=k; drawTyped(); return; }
   if(btn.classList.contains('used')) return;
-  btn.classList.add('used'); S.typed+=k; drawTyped();
+  btn.classList.add('used'); (S.tileStack=S.tileStack||[]).push(btn); S.typed+=k; drawTyped();
   if(S.typed.length>=need){ const sp=spellKey(c.w.en); let r='',k2=0; for(const ch of sp){ if(ch===' ') r+=' '; else r+=S.typed[k2++]; } setTimeout(()=>checkTyped(r),250); }
 }
 function checkTyped(str){
   const c=S.cur; const ok=spellKey(str)===spellKey(c.w.en);
   answerChoice(ok,null);
-  if(!ok){ S.typed=''; document.querySelectorAll('.tile.used').forEach(t=>t.classList.remove('used')); drawTyped(); }
+  if(!ok){ S.typed=''; S.tileStack=[]; document.querySelectorAll('.tile.used').forEach(t=>t.classList.remove('used')); drawTyped(); }
 }
 let camZoom=0;
 function useCam(){ if(S.hint) return; S.hint=true; camZoom=3.2; cctvShowTrue=true; SFX.bell(); say('監視器裡的它……是這個樣子嗎?','📹',3000); renderPanel(); }
@@ -756,7 +767,9 @@ function fixSolved(){
   const v=makeCritter(kind); v.position.copy(pos); scene.add(v); c.a=v;
   burst(pos, r.key==='mouth'?'spark':'star', r.key==='mouth'?8:16, 1.4); r.key==='mouth'?SFX.chime():SFX.rare();
   const id=`${kind}:${r.key}`; const isNew=!S.dex[id]; S.dex[id]=(S.dex[id]||0)+1;
-  const shiny=Math.random()<0.03; c.shiny=shiny; let shinyNew=false; if(shiny){ shinyNew=!S.dex[id+':s']; S.dex[id+':s']=(S.dex[id+':s']||0)+1; v.traverse(m=>{ if(m.material && m.material.color && !m.layers.isEnabled(3)){ m.material=m.material.clone(); m.material.emissive=new THREE.Color('#ffd24d'); m.material.emissiveIntensity=.45; } }); burst(pos,'star',20,1.6); }
+  const shiny=Math.random()<0.03; c.shiny=shiny; let shinyNew=false;
+  if(S.tries<2 && !S.hint) addCP(({mouth:1,hollow:2,multi:4,box:8})[r.key]*(shiny?2:1));
+  if(shiny){ shinyNew=!S.dex[id+':s']; S.dex[id+':s']=(S.dex[id+':s']||0)+1; v.traverse(m=>{ if(m.material && m.material.color && !m.layers.isEnabled(3)){ m.material=m.material.clone(); m.material.emissive=new THREE.Color('#ffd24d'); m.material.emissiveIntensity=.45; } }); burst(pos,'star',20,1.6); }
   c.good=true; c.resultTitle='矯正成功'; c.resultText=`✨ 它變回來了!收進圖鑑:【${r.zh}】${r.form}${KIND_ZH[kind]}${isNew?'(新!)':''}${shiny?` 🌟 而且是超稀有的「閃亮」版本${shinyNew?'(新!)':''}!`:''}`;
   hud(); showCatch(r,kind,isNew,shiny); speak(c.kind==='word'?c.w.en:plain(c.q.s,c.q.o[c.q.a]));
   setTimeout(()=>walkAway(v,BACK),2200);
@@ -981,6 +994,7 @@ function eventDone(c,good){
     if(c.ev==='bed'){ const g=c.props[0]; const pr=props.find(p=>p.obj===g); if(pr){ let t=0; pr.update=(dt)=>{ t+=dt; g.position.y-=dt*0.8; return t<2; }; } }
     if(c.ev==='faint' && c.a){ c.a.userData.sleep=false; burst(c.a.position,'heart',10); const a=c.a; setTimeout(()=>walkAway(a,BACK),1400); }
   }
+  addCP(2+(c.ev==='owl' && P.owl.step===OWL_TASKS.length?10:0));
   c.good=good; c.resultText=txt; persist(); hud(); S.phase='result'; renderPanel();
 }
 function eventResult(){ const c=S.cur; const Pn=document.getElementById('panel');
@@ -1043,6 +1057,159 @@ const kiko=makeKiko(); kiko.scale.setScalar(0.62); kiko.position.set(-2.1,1.16,3
 kiko.traverse(o=>{ if(o.isMesh){ o.castShadow=true; } }); scene.add(kiko);
 window.KIKO=kiko;
 const kikoLight=new THREE.PointLight('#ffe9d6',4,3.2,1.6); kikoLight.position.set(-1.7,3.0,4.6); scene.add(kikoLight);
+/* ---------- 診所點數 + 配件商店 (clinic-only currency; never stars or real rewards) ----------
+   earn: anomaly caught on a counted answer = 1/2/4/8 by rarity (x2 shiny), special visitor 2, owl's 6th task +10.
+   P.cp = balance, P.cpAll = earned ever, P.own = {id:1}, P.eq = {head,neck,light, on:{id:1}, fr:[id,id,id]} */
+const SHOP=[
+  {id:'stetho', cat:'kiko', slot:'neck', zh:'聽診器', icon:'🩺', price:30},
+  {id:'scarf',  cat:'kiko', slot:'neck', zh:'紅圍巾', icon:'🧣', price:50},
+  {id:'wizhat', cat:'kiko', slot:'head', zh:'巫師帽', icon:'🧙', price:80},
+  {id:'crown',  cat:'kiko', slot:'head', zh:'小皇冠', icon:'👑', price:200},
+  {id:'plant',  cat:'desk', zh:'小盆栽', icon:'🪴', price:20},
+  {id:'candy',  cat:'desk', zh:'糖果罐', icon:'🍬', price:30},
+  {id:'globe',  cat:'desk', zh:'雪花球', icon:'🔮', price:60},
+  {id:'fish',   cat:'desk', zh:'金魚缸', icon:'🐠', price:100},
+  {id:'trophy', cat:'desk', zh:'獎盃',   icon:'🏆', price:150},
+  {id:'lBlue',  cat:'mood', slot:'light', zh:'藍色夜燈', icon:'💙', price:40, col:'#a9d4ff'},
+  {id:'lPink',  cat:'mood', slot:'light', zh:'粉紅夜燈', icon:'💗', price:40, col:'#ffc4e4'},
+  {id:'lGreen', cat:'mood', slot:'light', zh:'綠色夜燈', icon:'💚', price:40, col:'#bfffd0'},
+  {id:'aurora', cat:'mood', zh:'窗外極光', icon:'🌌', price:80},
+  {id:'chime',  cat:'mood', zh:'門口風鈴', icon:'🎐', price:60},
+  {id:'fr1', cat:'frame', zh:'展示櫃 1', icon:'🖼️', price:50},
+  {id:'fr2', cat:'frame', zh:'展示櫃 2', icon:'🖼️', price:50},
+  {id:'fr3', cat:'frame', zh:'展示櫃 3', icon:'🖼️', price:50},
+  {id:'boxtoy',  cat:'secret', zh:'黑框臉公仔', icon:'⬛', price:120, need:'legend', hint:'抓到任何一隻「傳說」才會出現'},
+  {id:'starlamp',cat:'secret', zh:'閃亮星星燈', icon:'🌟', price:120, need:'shiny',  hint:'抓到任何一隻「閃亮」才會出現'},
+];
+const SHOP_CATS=[['kiko','🦔 栗子的裝扮'],['desk','🪴 櫃台擺飾'],['mood','💡 診所氣氛'],['frame','🖼️ 圖鑑展示櫃'],['secret','❓ 隱藏款']];
+P.cp=P.cp||0; P.cpAll=P.cpAll||0; P.own=P.own||{}; P.eq=Object.assign({head:'',neck:'',light:'',on:{},fr:['','','']},P.eq||{});
+const shopUnlocked=it=>!it.need || (it.need==='legend' ? Object.keys(S.dex).some(k=>/:box(:s)?$/.test(k)) : Object.keys(S.dex).some(k=>k.endsWith(':s')));
+function addCP(n){ if(!n) return; P.cp+=n; P.cpAll+=n; setTimeout(()=>pop(`+${n} 🪙`),950); cpHud(); }
+function cpHud(){ const a=document.getElementById('cpChip'); if(a) a.textContent=P.cp; const b=document.getElementById('cpTile'); if(b) b.textContent=P.cp; }
+
+/* ----- 3D pieces ----- */
+const deco={};
+function grp(x,y,z){ const g=new THREE.Group(); g.position.set(x,y,z); g.visible=false; scene.add(g); return g; }
+function add(g,m,x,y,z){ m.position.set(x,y,z); m.castShadow=true; g.add(m); return m; }
+(function buildDeco(){
+  const T=1.16;
+  // 栗子 outfits
+  const ku=kiko.userData;
+  { const g=new THREE.Group(); const ring=new THREE.Mesh(new THREE.TorusGeometry(0.2,0.025,8,24,Math.PI*1.4),EM('#8a93a8',{metalness:.5,roughness:.3})); ring.rotation.set(Math.PI/2,0,Math.PI*0.8); g.add(ring);
+    const tube=new THREE.Mesh(new THREE.CylinderGeometry(0.018,0.018,0.32,8),EM('#8a93a8')); tube.position.set(0.06,-0.17,0.24); tube.rotation.z=0.15; g.add(tube);
+    const disc=new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.06,0.03,18),EM('#d7dce6',{metalness:.7,roughness:.2})); disc.rotation.x=Math.PI/2; disc.position.set(0.08,-0.34,0.27); g.add(disc);
+    g.visible=false; ku.slots.neck.add(g); deco.stetho=g; }
+  { const g=new THREE.Group(); const r=new THREE.Mesh(new THREE.TorusGeometry(0.24,0.07,10,24),EM('#e8455a')); r.rotation.x=Math.PI/2; g.add(r);
+    const tail=new THREE.Mesh(new THREE.BoxGeometry(0.1,0.26,0.05),EM('#e8455a')); tail.position.set(0.12,-0.14,0.25); tail.rotation.z=0.2; g.add(tail);
+    [0,1,2].forEach(i=>{ const st=new THREE.Mesh(new THREE.BoxGeometry(0.1,0.025,0.055),EM('#fff2e0')); st.position.set(0.12+0.018*i,-0.06-i*0.07,0.252); st.rotation.z=0.2; g.add(st); });
+    g.visible=false; ku.slots.neck.add(g); deco.scarf=g; }
+  { const g=new THREE.Group(); const brim=new THREE.Mesh(new THREE.CylinderGeometry(0.42,0.42,0.04,28),EM('#5b3f9e')); g.add(brim);
+    const cone=new THREE.Mesh(new THREE.ConeGeometry(0.27,0.62,24),EM('#6c4bb8')); cone.position.y=0.32; cone.rotation.z=-0.18; g.add(cone);
+    const band=new THREE.Mesh(new THREE.CylinderGeometry(0.265,0.27,0.07,24),EM('#ffd34d')); band.position.y=0.06; g.add(band);
+    const star=new THREE.Mesh(new THREE.OctahedronGeometry(0.06),EM('#ffe27a',{emissive:'#ffcc33',emissiveIntensity:.6})); star.position.set(0.05,0.3,0.25); g.add(star);
+    g.position.y=-0.12; g.visible=false; ku.slots.head.add(g); deco.wizhat=g; }
+  { const g=new THREE.Group(); const gold=EM('#ffcc3d',{metalness:.7,roughness:.25,emissive:'#7a5200',emissiveIntensity:.25});
+    const base=new THREE.Mesh(new THREE.CylinderGeometry(0.2,0.22,0.12,20,1,true),gold); base.material.side=THREE.DoubleSide; g.add(base);
+    for(let i=0;i<6;i++){ const a=i/6*Math.PI*2; const p=new THREE.Mesh(new THREE.ConeGeometry(0.05,0.13,8),gold); p.position.set(Math.sin(a)*0.2,0.12,Math.cos(a)*0.2); g.add(p);
+      const gem=new THREE.Mesh(sph(0.025,8),EM(['#ff4d6d','#4dc3ff','#7dff8a'][i%3],{roughness:.1})); gem.position.set(Math.sin(a)*0.215,0.0,Math.cos(a)*0.215); g.add(gem); }
+    g.position.y=-0.08; g.visible=false; ku.slots.head.add(g); deco.crown=g; }
+  // counter decorations
+  { const g=grp(-2.62,T,2.72); add(g,new THREE.Mesh(new THREE.CylinderGeometry(0.13,0.1,0.2,16),EM('#e07a4f')),0,0.1,0);
+    [[0,0.33,0],[0.09,0.27,0.03],[-0.09,0.28,-0.02],[0.02,0.25,0.1]].forEach(([x,y,z],i)=>{ const l=add(g,new THREE.Mesh(sph(0.1,12),EM(i%2?'#5fc46b':'#4aa85a')),x,y,z); l.scale.set(1,1.2,.8); }); deco.plant=g; }
+  { const g=grp(-1.0,T,3.55); const jar=add(g,new THREE.Mesh(new THREE.CylinderGeometry(0.13,0.13,0.26,18),new THREE.MeshStandardMaterial({color:'#dff4ff',transparent:true,opacity:.35,roughness:.05})),0,0.13,0); jar.castShadow=false;
+    add(g,new THREE.Mesh(new THREE.CylinderGeometry(0.14,0.14,0.04,18),EM('#ff7eb6')),0,0.28,0);
+    for(let i=0;i<9;i++) add(g,new THREE.Mesh(sph(0.04,8),EM(['#ff5c8a','#ffd34d','#62d3ff','#8be07a'][i%4])),(Math.random()-.5)*0.15,0.05+Math.floor(i/3)*0.06,(Math.random()-.5)*0.15); deco.candy=g; }
+  { const g=grp(-0.38,T,2.78); add(g,new THREE.Mesh(new THREE.CylinderGeometry(0.11,0.13,0.08,18),EM('#8a5a3b')),0,0.04,0);
+    const gl=add(g,new THREE.Mesh(sph(0.14,20),new THREE.MeshStandardMaterial({color:'#cfefff',transparent:true,opacity:.35,roughness:.05})),0,0.2,0); gl.castShadow=false;
+    add(g,new THREE.Mesh(new THREE.ConeGeometry(0.05,0.12,10),EM('#3f9a5a')),0,0.17,0);
+    g.userData.flakes=[]; for(let i=0;i<10;i++){ const f=add(g,new THREE.Mesh(sph(0.012,6),new THREE.MeshBasicMaterial({color:'#ffffff'})),(Math.random()-.5)*.16,0.12+Math.random()*.16,(Math.random()-.5)*.16); g.userData.flakes.push(f); } deco.globe=g; }
+  { const g=grp(1.05,T,3.5); const tank=add(g,new THREE.Mesh(new THREE.BoxGeometry(0.5,0.32,0.3),new THREE.MeshStandardMaterial({color:'#5fd0ff',emissive:'#1f7fa8',emissiveIntensity:.35,transparent:true,opacity:.42,roughness:.05})),0,0.16,0); tank.castShadow=false;
+    add(g,new THREE.Mesh(new THREE.BoxGeometry(0.48,0.04,0.28),EM('#e9d7a8')),0,0.02,0);
+    const fish=[]; ['#ff8a3c','#ffd34d'].forEach((c,i)=>{ const f=new THREE.Group(); f.add(new THREE.Mesh(sph(0.04,10),EM(c,{emissive:c,emissiveIntensity:.5}))); const t=new THREE.Mesh(new THREE.ConeGeometry(0.03,0.05,6),EM(c)); t.rotation.z=Math.PI/2; t.position.x=-0.05; f.add(t); f.position.set(0,0.13+i*0.08,0); f.children[0].scale.x=1.4; g.add(f); fish.push(f); }); g.userData.fish=fish; deco.fish=g; }
+  { const g=grp(1.95,T,3.55); const gold=EM('#ffcc3d',{metalness:.7,roughness:.25,emissive:'#7a5200',emissiveIntensity:.25});
+    add(g,new THREE.Mesh(new THREE.BoxGeometry(0.22,0.07,0.16),EM('#5a3d8a')),0,0.035,0); add(g,new THREE.Mesh(new THREE.CylinderGeometry(0.025,0.04,0.12,10),gold),0,0.13,0);
+    const cup=add(g,new THREE.Mesh(new THREE.CylinderGeometry(0.12,0.05,0.16,18),gold),0,0.27,0);
+    [-1,1].forEach(s=>{ const h=add(g,new THREE.Mesh(new THREE.TorusGeometry(0.05,0.015,6,12),gold),s*0.13,0.28,0); h.rotation.y=Math.PI/2; }); deco.trophy=g; }
+  // wind chime in the window corner
+  { const g=grp(-1.85,3.5,2.35); add(g,new THREE.Mesh(new THREE.CylinderGeometry(0.004,0.004,0.18,4),EM('#ccc')),0,-0.09,0);
+    const bell=add(g,new THREE.Mesh(new THREE.SphereGeometry(0.08,16,10,0,Math.PI*2,0,Math.PI/2),new THREE.MeshStandardMaterial({color:'#bfe9ff',transparent:true,opacity:.7,side:THREE.DoubleSide})),0,-0.18,0); bell.rotation.x=0;
+    const tg=new THREE.Group(); tg.position.y=-0.2; g.add(tg); add(tg,new THREE.Mesh(new THREE.CylinderGeometry(0.003,0.003,0.16,4),EM('#ccc')),0,-0.08,0);
+    const paper=add(tg,new THREE.Mesh(new THREE.BoxGeometry(0.06,0.14,0.004),EM('#ff8fb8')),0,-0.22,0); g.userData.tg=tg; deco.chime=g; }
+  // secret: black-box-face toy and a star lamp
+  { const g=grp(2.9,2.9,2.62); g.scale.setScalar(0.8); add(g,new THREE.Mesh(new THREE.CylinderGeometry(0.1,0.12,0.18,14),EM('#cfd3dc')),0,0.09,0);
+    add(g,new THREE.Mesh(new THREE.BoxGeometry(0.2,0.2,0.2),EM('#101014',{roughness:.3})),0,0.3,0);
+    [-1,1].forEach(s=>add(g,new THREE.Mesh(sph(0.02,8),new THREE.MeshBasicMaterial({color:'#ff3b3b'})),s*0.045,0.32,0.101)); deco.boxtoy=g; }
+  { const g=grp(-2.75,3.05,2.6); const st=add(g,new THREE.Mesh(new THREE.OctahedronGeometry(0.16),new THREE.MeshStandardMaterial({color:'#ffe27a',emissive:'#ffcc33',emissiveIntensity:1.2})),0,0,0); st.scale.z=.45;
+    add(g,new THREE.Mesh(new THREE.CylinderGeometry(0.004,0.004,0.4,4),EM('#ddd')),0,0.35,0); const l=new THREE.PointLight('#ffd76a',1.6,2.2,1.5); g.add(l); deco.starlamp=g; }
+  // display shelf (3 cubbies) on the wall right of the window, over the CCTV monitor
+  { const g=grp(2.9,2.72,2.62); g.visible=true; deco.shelf=g; deco.cub=[];
+    for(let i=0;i<3;i++){ const c=new THREE.Group(); c.position.x=(i-1)*0.36; c.visible=false; g.add(c); deco.cub.push(c);
+      add(c,new THREE.Mesh(new THREE.BoxGeometry(0.32,0.04,0.22),EM('#c98f5e')),0,-0.16,0); add(c,new THREE.Mesh(new THREE.BoxGeometry(0.32,0.04,0.22),EM('#c98f5e')),0,0.17,0);
+      [-1,1].forEach(s=>add(c,new THREE.Mesh(new THREE.BoxGeometry(0.03,0.34,0.22),EM('#c98f5e')),s*0.15,0,0)); add(c,new THREE.Mesh(new THREE.BoxGeometry(0.3,0.3,0.02),EM('#7a4f84')),0,0,-0.1); } }
+})();
+// aurora window texture (swapped onto the two lobby windows)
+const skyMeshes=[]; scene.traverse(o=>{ if(o.isMesh && o.geometry && o.geometry.parameters && o.geometry.parameters.width===3 && o.geometry.parameters.height===2 && o.material && o.material.map) skyMeshes.push(o); });
+const skyOrig=skyMeshes[0]&&skyMeshes[0].material.map;
+const auroraTex=canvasTex(256,128,(g,w,h)=>{ const gr=g.createLinearGradient(0,0,0,h); gr.addColorStop(0,'#081030'); gr.addColorStop(1,'#1c2a5e'); g.fillStyle=gr; g.fillRect(0,0,w,h);
+  for(let i=0;i<40;i++){ g.fillStyle='rgba(255,255,255,'+(Math.random()*.8+.2)+')'; g.fillRect(Math.random()*w,Math.random()*h*.8,1.5,1.5); }
+  [['rgba(90,255,170,0.45)',40],['rgba(120,200,255,0.35)',58],['rgba(210,120,255,0.3)',74]].forEach(([c,y])=>{ g.strokeStyle=c; g.lineWidth=14; g.beginPath(); for(let x=0;x<=w;x+=8) g.lineTo(x,y+Math.sin(x/28)*12); g.stroke(); }); });
+const tubeCol0=tubeL.color.clone();
+const figKey=['','',''];
+function applyDeco(){
+  const e=P.eq, own=P.own;
+  ['stetho','scarf'].forEach(id=>deco[id].visible=own[id] && e.neck===id);
+  ['wizhat','crown'].forEach(id=>deco[id].visible=own[id] && e.head===id);
+  kiko.userData.cap.visible=!(e.head && own[e.head]);
+  ['plant','candy','globe','fish','trophy','chime','boxtoy','starlamp'].forEach(id=>deco[id].visible=!!(own[id] && e.on[id]));
+  const L=SHOP.find(i=>i.id===e.light && own[i.id]); tubeL.color.set(L?L.col:tubeCol0); tubes.forEach(t=>{ t.material.color.set(L?L.col:'#eafff6'); t.material.emissive.set(L?L.col:'#eafff6'); });
+  skyMeshes.forEach(m=>{ m.material.map=(own.aurora && e.on.aurora)?auroraTex:skyOrig; m.material.needsUpdate=true; });
+  for(let i=0;i<3;i++){ const c=deco.cub[i]; c.visible=!!own['fr'+(i+1)]; const want=c.visible?(e.fr[i]||''):'';
+    if(figKey[i]!==want){ figKey[i]=want; if(c.userData.fig){ c.remove(c.userData.fig); c.userData.fig=null; }
+      if(want && S.dex[want]){ const [kind,rk,sh]=want.split(':'); const f=makeCritter(kind); f.scale.setScalar(0.11); f.position.set(0,-0.14,0); f.userData.bob=false;
+        const tint=sh?'#ffd24d':({mouth:'#bfbfbf',hollow:'#6fb6ff',multi:'#b98cff',box:'#ffb347'})[rk]; const base=new THREE.Mesh(new THREE.CylinderGeometry(0.08,0.09,0.02,16),EM(tint,{emissive:tint,emissiveIntensity:.4})); base.position.y=-0.135; c.add(base);
+        if(sh) f.traverse(m=>{ if(m.material && m.material.color){ m.material=m.material.clone(); m.material.emissive=new THREE.Color('#ffd24d'); m.material.emissiveIntensity=.45; } });
+        const holder=new THREE.Group(); holder.add(f); holder.add(base); c.add(holder); c.userData.fig=holder; } } }
+}
+props.push({obj:deco.shelf, update(dt,time){
+  if(deco.globe.visible) deco.globe.userData.flakes.forEach((f,i)=>{ f.position.y-=dt*0.03; if(f.position.y<0.1) f.position.y=0.3; f.position.x+=Math.sin(time*2+i)*dt*0.01; });
+  if(deco.fish.visible) deco.fish.userData.fish.forEach((f,i)=>{ const a=time*(0.8+i*0.3)+i*2; f.position.x=Math.sin(a)*0.16; f.position.z=Math.cos(a)*0.07; f.rotation.y=-a+(Math.cos(a)>0?0:Math.PI); });
+  if(deco.chime.visible){ deco.chime.userData.tg.rotation.z=Math.sin(time*1.7)*0.12+(chimeT>0?Math.sin(time*18)*0.35*chimeT:0); chimeT=Math.max(0,chimeT-dt); }
+  if(deco.starlamp.visible) deco.starlamp.rotation.y=time*0.6;
+  deco.cub.forEach(c=>{ if(c.userData.fig) c.userData.fig.rotation.y=Math.sin(time*0.7)*0.5; }); } });
+let chimeT=0;
+function ringChime(){ if(!(P.own.chime && P.eq.on.chime)) return; chimeT=1.2; const a=ac(); if(!a) return; const t=a.currentTime;
+  [1568,2093,2637,2349].forEach((f,i)=>{ const o=a.createOscillator(); o.type='sine'; o.frequency.value=f; const g=a.createGain(); const s=t+i*0.11; g.gain.setValueAtTime(0.0001,s); g.gain.exponentialRampToValueAtTime(0.09,s+0.01); g.gain.exponentialRampToValueAtTime(0.0001,s+0.9); o.connect(g).connect(a.destination); o.start(s); o.stop(s+0.95); }); }
+window.__shop={P,applyDeco,addCP};
+
+/* ----- shop overlay ----- */
+function openShop(){
+  const b=document.getElementById('shopBody'); const e=P.eq;
+  const caught=Object.keys(S.dex).sort();
+  const nm=k=>{ const [kind,rk,sh]=k.split(':'); const r=RAR.find(x=>x.key===rk); return `${sh?'🌟':''}${r?r.form:''}${KIND_ZH[kind]||kind}`; };
+  let h=`<p style="margin:0 0 6px">🪙 診所點數:<b style="font-size:22px">${P.cp}</b> <span class="note">(累計 ${P.cpAll})</span></p>
+    <p class="note" style="margin:0 0 8px">抓到異常:普通 1、稀有 2、史詩 4、傳說 8,閃亮加倍;特別訪客 2;貓頭鷹教授任務全部完成 +10。看監視器的那題不給點。點數只能在診所裡換配件。</p>`;
+  SHOP_CATS.forEach(([cat,title])=>{ h+=`<p style="margin:10px 0 4px"><b>${title}</b></p><div class="shopgrid">`;
+    SHOP.filter(i=>i.cat===cat).forEach(it=>{ const own=P.own[it.id], unl=shopUnlocked(it);
+      if(!unl && !own){ h+=`<div class="sitem lockd"><div class="si">❓</div><div class="sn">???</div><div class="note">${it.hint}</div></div>`; return; }
+      let btn;
+      if(!own) btn=`<button class="chip btn" data-buy="${it.id}" ${P.cp<it.price?'disabled':''} style="background:${P.cp<it.price?'#eee':'#ffd34d'}">🪙 ${it.price}</button>`;
+      else if(it.cat==='frame'){ const i=+it.id.slice(2)-1; btn=`<select data-fr="${i}" style="max-width:100%;font-size:13px;border:2px solid var(--line);border-radius:8px"><option value="">(空的)</option>${caught.map(k=>`<option value="${k}" ${e.fr[i]===k?'selected':''}>${nm(k)}</option>`).join('')}</select>`; }
+      else { const on=it.slot?e[it.slot]===it.id:!!e.on[it.id]; btn=`<button class="chip btn" data-eq="${it.id}" style="background:${on?'#7fdc8a':'#fff'}">${on?'✅ 使用中':'放上去'}</button>`; }
+      h+=`<div class="sitem ${own?'owned':''}"><div class="si">${it.icon}</div><div class="sn">${it.zh}</div>${btn}</div>`; });
+    h+='</div>'; });
+  b.innerHTML=h;
+  b.querySelectorAll('[data-buy]').forEach(x=>x.onclick=()=>{ const it=SHOP.find(i=>i.id===x.dataset.buy); if(!it || P.own[it.id] || P.cp<it.price) return;
+    P.cp-=it.price; P.own[it.id]=1; if(it.slot) P.eq[it.slot]=it.id; else if(it.cat!=='frame') P.eq.on[it.id]=1; SFX.rare(); applyDeco(); persist(); cpHud(); openShop();
+    say(`買到了「${it.zh}」!`,'🦔',2200); });
+  b.querySelectorAll('[data-eq]').forEach(x=>x.onclick=()=>{ const it=SHOP.find(i=>i.id===x.dataset.eq); if(!it || !P.own[it.id]) return;
+    if(it.slot) P.eq[it.slot]=P.eq[it.slot]===it.id?'':it.id; else P.eq.on[it.id]=P.eq.on[it.id]?0:1; applyDeco(); persist(); openShop(); });
+  b.querySelectorAll('[data-fr]').forEach(x=>x.onchange=()=>{ P.eq.fr[+x.dataset.fr]=x.value; applyDeco(); persist(); });
+  document.getElementById('ovShop').classList.remove('hidden');
+}
+document.getElementById('tShop').onclick=openShop;
+document.querySelectorAll('#ovShop [data-close]').forEach(b=>b.onclick=()=>b.closest('.ov').classList.add('hidden'));
+applyDeco(); cpHud();
+
 props.push({obj:kiko, update(dt,time){ const u=kiko.userData; u.talk=Math.max(0,u.talk-dt);
   const t=u.talk>0; kiko.position.y=1.16+(t?Math.abs(Math.sin(time*9))*0.05:0);
   u.head.rotation.z=Math.sin(time*1.1)*0.05+(t?Math.sin(time*6)*0.08:0); u.head.rotation.x=t?-0.08:0;
