@@ -162,6 +162,7 @@ mark.good{background:#d7f5e1;color:#23874a}
     <details class="rules"><summary>📜 玩法說明</summary><p>我是護理師<b>栗子</b> 🦔。晚上的毛球診所會混進<b>「異常病人」</b>,看起來跟一般動物一樣,但<b>英文是錯的</b>。英文正確 → ✅ <b>收治</b>;有錯 → 🚪 <b>拉下鐵捲門</b>,改對後收進<b>變異圖鑑</b>。</p>
     <p>異常有四種:👄 大嘴(普通)、🕳️ 空洞眼(稀有)、👁️ 多眼(史詩)、⬛ 黑框臉(傳說)。放錯了 combo 會歸零,答錯的題目會變成 👻 小幽靈回來複習。可以一直看診,隨時按 🏠 候診室 換門診。</p></details>
     <div id="introTask" style="background:#ffd1e8;border:2.5px solid var(--line);border-radius:16px;padding:10px 12px;margin:8px 0"></div>
+    <button class="big next" id="bResume" hidden style="width:100%;margin-bottom:8px">▶ 繼續看診(回到剛剛的病人)</button>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px"><button class="big lvl" id="bTask" style="flex:1 1 200px">開始今日任務</button><button class="big lvl" id="bParent" style="flex:0 1 160px;background:#fff">👩 家長設定</button></div>
     <div class="pick">
       <div class="door"><div class="dt">🩺 單字門診 <small id="wScope"></small> <button class="chip btn scopebtn" data-scope="word">📚 選課</button></div>
@@ -1231,7 +1232,14 @@ function eventDexHtml(){
   return `<h3 style="margin:14px 0 6px">✨ 特別訪客</h3><div class="evg">${ev}${owl}</div><h3 style="margin:14px 0 6px">📒 異常的特徵與應對</h3><div class="evg">${an}</div>`;
 }
 
+/* 🏠 候診室 during a shift only pauses it: the menu gets a ▶ 繼續看診 button; picking a clinic ends the old shift first */
 function goHome(){
+  if(S.cur && S.phase!=='menu'){ document.querySelectorAll('.ov').forEach(o=>o.classList.add('hidden'));
+    document.getElementById('bResume').hidden=false; document.getElementById('ovIntro').classList.remove('hidden'); return; }
+  endShift(); }
+function resumeShift(){ document.getElementById('bResume').hidden=true; document.getElementById('ovIntro').classList.add('hidden'); }
+function endShift(){
+  document.getElementById('bResume').hidden=true;
   lockStop();
   const c=S.cur;
   if(c && c.props) dropProps(c);
@@ -1241,10 +1249,11 @@ function goHome(){
   S.pcount=0; S.sinceGhost=2; S.ghosts.length=0;
   document.querySelectorAll('.ov').forEach(o=>o.classList.add('hidden'));
   document.getElementById('panel').innerHTML='';
-  document.getElementById('modeTag').textContent='候診室';
+  document.getElementById('modeTag').textContent=PARENT?'🔧 家長模式(不計星星)':'候診室';
   hud(); document.getElementById('ovIntro').classList.remove('hidden');
 }
 document.getElementById('btnHome').onclick=goHome;
+document.getElementById('bResume').onclick=resumeShift;
 /* ---------- scope (which lessons / which grammar) ---------- */
 const RANGE_ZH={midterm:'期中',final:'期末','':'期中＋期末'};
 const allLessons=[...new Set(ALLV.map(v=>v.l))].sort((a,b)=>a-b);
@@ -1288,7 +1297,7 @@ document.querySelectorAll('.scopebtn').forEach(x=>x.onclick=()=>openScope(x.data
 document.querySelectorAll('#ovScope [data-close]').forEach(x=>x.onclick=()=>x.closest('.ov').classList.add('hidden'));
 applyScope();
 document.getElementById('btnToday').onclick=openToday;
-if(HOST){ const ba=document.getElementById('btnApp'); ba.hidden=false; ba.onclick=()=>{ goHome(); hostPost({type:'clinic-home'}); }; }
+if(HOST){ const ba=document.getElementById('btnApp'); ba.hidden=false; ba.onclick=()=>{ endShift(); hostPost({type:'clinic-home'}); }; }
 if(PARENT) document.getElementById('modeTag').textContent='🔧 家長模式(不計星星)';
 if(HOST && !PARENT) document.getElementById('stars').parentNode.firstChild.textContent='🎃 本季 ';
 /* ---------- study: flashcards + reference (browse only) ---------- */
@@ -1369,8 +1378,8 @@ document.getElementById('bParent').onclick=openParent;
 document.getElementById('bTask').onclick=()=>startShift('word',P.task.diff);
 document.querySelectorAll('#ovParent [data-close]').forEach(b=>b.onclick=()=>b.closest('.ov').classList.add('hidden'));
 document.querySelectorAll('#ovToday [data-close],#ovGoal [data-close]').forEach(b=>b.onclick=()=>b.closest('.ov').classList.add('hidden'));
-function startShift(mode,diff){ ac(); S.owlTried=false; if(mode==='word') lockStart(); else lockStop(); S.mode=mode; if(diff) S.diff=diff; document.getElementById('ovIntro').classList.add('hidden');
-  document.getElementById('modeTag').textContent = mode==='grammar'?'💊 文法門診':`🩺 單字門診・${DIFF[S.diff].zh}`;
+function startShift(mode,diff){ if(S.cur && S.phase!=='menu') endShift(); ac(); S.owlTried=false; if(mode==='word') lockStart(); else lockStop(); S.mode=mode; if(diff) S.diff=diff; document.getElementById('ovIntro').classList.add('hidden');
+  document.getElementById('modeTag').textContent = (PARENT?'🔧 家長・':'')+(mode==='grammar'?'💊 文法門診':`🩺 單字門診・${DIFF[S.diff].zh}`);
   say(mode==='grammar'?'晚安小獸醫,今晚是文法門診 🔦':`今晚是單字門診(${DIFF[S.diff].zh}),矯正方式:${DIFF[S.diff].fix}`,'🦔',3600); nextPatient(); }
 document.querySelectorAll('[data-start]').forEach(b=>b.onclick=()=>startShift(b.dataset.start,b.dataset.diff));
 /* ---------- loop ---------- */
