@@ -2141,9 +2141,11 @@ setInterval(()=>{
 }, 15000);
 
 /* ================= NAV ================= */
+var clinicReturn = false;   // flashcards / reference opened from the clinic: 回首頁 goes back to the clinic instead
 function goHome(){
   try{ speechSynthesis.cancel(); }catch(e){}
   if(flashAutoPlayOn) stopFlashAuto();
+  if(clinicReturn){ clinicReturn = false; openActivity('clinic'); return; }
   showScreen('home');
   document.getElementById('homeGreeting').textContent = GREETINGS[Math.floor(Math.random()*GREETINGS.length)];
   renderLessonGrid();
@@ -2156,6 +2158,7 @@ function showScreen(name){
   });
   if(name === 'spell') spellLockStart(); else spellLockStop();
   applySpellLock();
+  document.querySelectorAll('.backbtn').forEach(b=>{ b.textContent = clinicReturn ? '← 回診所' : '← 回首頁'; });
 }
 function openActivity(name, lockChecked){
   if((name === 'flash' || name === 'reference') && !lockChecked){
@@ -2166,6 +2169,7 @@ function openActivity(name, lockChecked){
   if(name === 'grammar'){ openGrammarMode(); return; }
   if(name === 'reference'){ openReference(); return; }
   if(name === 'clinic'){
+    clinicReturn = false;
     const f = document.getElementById('clinicFrame');
     if(!f.getAttribute('src')) f.setAttribute('src', 'clinic.html');
     else clinicPost(clinicInitMsg());
@@ -3240,7 +3244,9 @@ window.addEventListener('message', ev=>{
      clinic-star {n, id}     -> addStars(n) in 蔚瑄模式 only; answer clinic-stars
      clinic-save {data}      -> save.clinic = data (synced with the rest of save); ignored in parent mode
      clinic-lock {on}        -> spelling lock while a word clinic round is on screen
-     clinic-open {screen}    -> open our flashcards / reference (the usual lock check applies)
+     clinic-open {screen}    -> open our flashcards / reference (the usual lock check applies); their 回首頁 then returns to the clinic
+     (clinic-init also carries scope {lessons, range, types} = the home screen's selected lessons and last grammar pick;
+      the clinic uses it instead of its own scope buttons)
      clinic-pw {pw}          -> answer clinic-pw-result {ok} against config.parentPassword
      clinic-task {task}      -> parent changed the daily task (password-checked in the clinic; any mode).
                                 Newest task.at wins; we answer / push clinic-data {data:{task}} whenever
@@ -3252,6 +3258,7 @@ function clinicInitMsg(){
   const vicky = currentMode === 'vicky';
   return { type:'clinic-init', mode: vicky ? 'vicky' : 'parent', stars: save.stars, season: seasonStars(),
     cap: config.grammarStarCap, data: vicky ? (save.clinic || null) : null, task: (save.clinic && save.clinic.task) || null,
+    scope: { lessons: Array.from(selectedLessons), range: grammarRange, types: Array.from(grammarTypes) },
     vocab: lessonNumberList().map(n=>({l:n, words:getLessonWords(n)})).filter(x=>x.words.length), grammar: GRAMMAR, types: GRAMMAR_TYPES };
 }
 window.addEventListener('message', ev=>{
@@ -3275,7 +3282,7 @@ window.addEventListener('message', ev=>{
       if((t.at || 0) > (cur.at || 0)){ save.clinic = Object.assign({}, save.clinic || {}, {task: {n: Number(t.n), diff: t.diff, at: t.at}}); saveSave(); } }
     return; }
   if(d.type === 'clinic-lock'){ if(d.on) spellLockStart(); else spellLockStop(); return; }
-  if(d.type === 'clinic-open'){ if(d.screen === 'flash' || d.screen === 'reference') openActivity(d.screen); return; }
+  if(d.type === 'clinic-open'){ if(d.screen === 'flash' || d.screen === 'reference'){ clinicReturn = true; openActivity(d.screen); } return; }
   if(d.type === 'clinic-pw'){ clinicPost({type:'clinic-pw-result', ok: d.pw === config.parentPassword}); return; }
   if(d.type === 'clinic-home'){ goHome(); return; }
 });

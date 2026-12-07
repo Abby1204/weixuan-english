@@ -508,7 +508,7 @@ function giveStar(c){
   if(c && c.kind==='grammar' && c.q){ P.qs=P.qs||{}; const k=c.q.s; if((P.qs[k]||0)>=CAP){ pop('這題的星星拿滿了'); return false; } P.qs[k]=(P.qs[k]||0)+1; }
   S.stars++; pop(PARENT?'+1 ⭐(家長模式不計)':'+1 ⭐'); hostPost({type:'clinic-star',n:1}); return true; }
 hostListeners.push(d=>{ if(d.type==='clinic-stars'){ if(d.mode==='vicky'){ S.stars=d.season; hud(); } }
-  else if(d.type==='clinic-init'){ if((d.mode==='parent')!==PARENT) location.reload(); else if(!PARENT){ S.stars=d.season; hud(); } } });
+  else if(d.type==='clinic-init'){ if((d.mode==='parent')!==PARENT) location.reload(); else { if(!PARENT){ S.stars=d.season; hud(); } if(d.scope){ hostScope(d.scope); applyScope(); } } } });
 function day(){ const k=today(); const d=P.days[k]||(P.days[k]={ok:0,n:0,word:0,grammar:0,miss:{},done:false}); if(!d.tw) d.tw={}; return d; }
 const DZ={easy:'簡單',normal:'普通',hard:'困難'};
 const taskDone=()=>Object.keys(day().tw).length;
@@ -1246,10 +1246,14 @@ function goHome(){
 }
 document.getElementById('btnHome').onclick=goHome;
 /* ---------- scope (which lessons / which grammar) ---------- */
-const RANGE_ZH={midterm:'期中',final:'期末'};
+const RANGE_ZH={midterm:'期中',final:'期末','':'期中＋期末'};
 const allLessons=[...new Set(ALLV.map(v=>v.l))].sort((a,b)=>a-b);
 const allRanges=[...new Set(GQ.map(q=>q.range))];
 if(!P.scope) P.scope={lessons:[],range:allRanges.includes('final')?'final':(allRanges[0]||''),types:[]};
+/* inside the app the scope follows the home screen (selected lessons, last grammar range/types); no buttons here */
+function hostScope(sc){ if(!sc) return; P.scope=Object.assign({},P.scope,{lessons:(sc.lessons||[]).map(Number), range: sc.range==='all'?'':(sc.range||''), types:(sc.types||[]).slice()}); }
+if(HOST && INIT) hostScope(INIT.scope);
+if(HOST && INIT) document.querySelectorAll('.scopebtn').forEach(b=>b.hidden=true);
 function applyScope(){
   const L=new Set(P.scope.lessons); VOCAB=L.size?ALLV.filter(v=>L.has(v.l)):ALLV.slice(); if(!VOCAB.length) VOCAB=ALLV.slice();
   const T=new Set(P.scope.types); QUESTIONS=GQ.filter(q=>(!P.scope.range||q.range===P.scope.range)&&(!T.size||T.has(q.type))); if(!QUESTIONS.length) QUESTIONS=GQ.slice();
