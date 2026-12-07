@@ -1241,7 +1241,7 @@ function goHome(){
   S.pcount=0; S.sinceGhost=2; S.ghosts.length=0;
   document.querySelectorAll('.ov').forEach(o=>o.classList.add('hidden'));
   document.getElementById('panel').innerHTML='';
-  document.getElementById('modeTag').textContent='候診室';
+  document.getElementById('modeTag').textContent=PARENT?'🔧 家長模式(不計星星)':'候診室';
   hud(); document.getElementById('ovIntro').classList.remove('hidden');
 }
 document.getElementById('btnHome').onclick=goHome;
@@ -1370,7 +1370,7 @@ document.getElementById('bTask').onclick=()=>startShift('word',P.task.diff);
 document.querySelectorAll('#ovParent [data-close]').forEach(b=>b.onclick=()=>b.closest('.ov').classList.add('hidden'));
 document.querySelectorAll('#ovToday [data-close],#ovGoal [data-close]').forEach(b=>b.onclick=()=>b.closest('.ov').classList.add('hidden'));
 function startShift(mode,diff){ ac(); S.owlTried=false; if(mode==='word') lockStart(); else lockStop(); S.mode=mode; if(diff) S.diff=diff; document.getElementById('ovIntro').classList.add('hidden');
-  document.getElementById('modeTag').textContent = mode==='grammar'?'💊 文法門診':`🩺 單字門診・${DIFF[S.diff].zh}`;
+  document.getElementById('modeTag').textContent = (PARENT?'🔧 家長・':'')+(mode==='grammar'?'💊 文法門診':`🩺 單字門診・${DIFF[S.diff].zh}`);
   say(mode==='grammar'?'晚安小獸醫,今晚是文法門診 🔦':`今晚是單字門診(${DIFF[S.diff].zh}),矯正方式:${DIFF[S.diff].fix}`,'🦔',3600); nextPatient(); }
 document.querySelectorAll('[data-start]').forEach(b=>b.onclick=()=>startShift(b.dataset.start,b.dataset.diff));
 /* ---------- loop ---------- */
