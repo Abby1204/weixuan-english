@@ -666,9 +666,9 @@ function renderPanel(){
     } else {
       S.typed=''; const hard=S.diff==='hard';
       const top = hard ? cardHtml('🔊 聽發音,把單字打出來(沒有提示)') : cardHtml('中文:'+c.w.zh+(G?'':`,它寫成 <mark>${c.showEn}</mark>`));
-      const letters=c.w.en.replace(/ /g,'').split('').sort(()=>Math.random()-.5);
+      const letters=spellKey(c.w.en).replace(/ /g,'').split('').sort(()=>Math.random()-.5);
       P.innerHTML=`<div class="ptitle">${title}</div>${top}<div class="typed" id="typed"></div>
-        ${hard?`<div class="kb">${'qwertyuiop|asdfghjkl|zxcvbnm'.split('|').map(r=>`<div class="kr">${r.split('').map(k=>`<button class="key" data-k="${k}">${k}</button>`).join('')}</div>`).join('')}
+        ${hard?`<div class="kb">${'abcdefghi|jklmnopqr|stuvwxyz'.split('|').map(r=>`<div class="kr">${r.split('').map(k=>`<button class="key" data-k="${k}">${k}</button>`).join('')}</div>`).join('')}
           <div class="kr"><button class="key wide" data-k=" ">空白</button><button class="key wide" data-k="⌫">⌫</button><button class="key wide go" data-k="✓">送出</button></div></div>`
         :`<div class="tiles">${letters.map((l,i)=>`<button class="tile" data-i="${i}" data-k="${l}">${l}</button>`).join('')}</div>
           <div class="kr"><button class="key wide" data-k="⌫">⌫ 退一格</button></div>`}<div id="slot"></div>`;
@@ -686,23 +686,25 @@ function renderPanel(){
   }
   const sp=document.getElementById('spk'); if(sp) sp.onclick=speakCur;
 }
+/* same as the app's spelling game: accents folded, punctuation dropped (P.E. -> pe), spaces kept */
+function spellKey(en){ return en.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z ]/g,'').replace(/ +/g,' ').trim(); }
 function wordSpaces(){ return S.cur.w.en.split('').map((ch,i)=>ch===' '?i:-1).filter(i=>i>=0); }
-function drawTyped(){ const c=S.cur, target=c.w.en; let t=S.typed, out='';
+function drawTyped(){ const c=S.cur, target=spellKey(c.w.en); let t=S.typed, out='';
   const hard=S.diff==='hard';
   if(hard){ out=(t||'').replace(/ /g,'␣')+'<span class="caret">|</span>'; }
   else { let k=0; for(let i=0;i<target.length;i++){ if(target[i]===' '){ out+='<span class="gap"></span>'; continue; } out+=`<span class="slot">${t[k]||''}</span>`; k++; } }
   const el=document.getElementById('typed'); if(el) el.innerHTML=out; }
 function typeKey(k,btn){
-  if(S.busy) return; const c=S.cur, hard=S.diff==='hard'; const need=c.w.en.replace(/ /g,'').length;
+  if(S.busy) return; const c=S.cur, hard=S.diff==='hard'; const need=spellKey(c.w.en).replace(/ /g,'').length;
   if(k==='⌫'){ if(!hard){ const last=document.querySelector('.tile.used:not([data-done])'); const used=[...document.querySelectorAll('.tile.used')]; const lt=used[used.length-1]; if(lt) lt.classList.remove('used'); } S.typed=S.typed.slice(0,-1); drawTyped(); return; }
   if(k==='✓'){ checkTyped(S.typed); return; }
   if(hard){ S.typed+=k; drawTyped(); return; }
   if(btn.classList.contains('used')) return;
   btn.classList.add('used'); S.typed+=k; drawTyped();
-  if(S.typed.length>=need){ const sp=c.w.en; let r='',k2=0; for(const ch of sp){ if(ch===' ') r+=' '; else r+=S.typed[k2++]; } setTimeout(()=>checkTyped(r),250); }
+  if(S.typed.length>=need){ const sp=spellKey(c.w.en); let r='',k2=0; for(const ch of sp){ if(ch===' ') r+=' '; else r+=S.typed[k2++]; } setTimeout(()=>checkTyped(r),250); }
 }
 function checkTyped(str){
-  const c=S.cur; const ok=str.trim().toLowerCase().replace(/\s+/g,' ')===c.w.en.toLowerCase();
+  const c=S.cur; const ok=spellKey(str)===spellKey(c.w.en);
   answerChoice(ok,null);
   if(!ok){ S.typed=''; document.querySelectorAll('.tile.used').forEach(t=>t.classList.remove('used')); drawTyped(); }
 }
@@ -933,8 +935,8 @@ function renderEvent(){
     ans=`<div class="meds">${opts.map(o=>`<button class="med" data-ok="${o===c.w.en?1:0}">${esc(o)}</button>`).join('')}</div>`; }
   else if(st==='g4hidden'||(st==='quick'&&c.kind==='grammar')){ const opts=c.q.o.map((o,j)=>({o,j})).sort(()=>Math.random()-.5);
     ans=`<div class="meds">${opts.map(({o,j})=>`<button class="med" data-ok="${j===c.q.a?1:0}">${o==='(不用填)'?'✂️ 不用填':esc(o)}</button>`).join('')}</div>`; }
-  if(st==='spell'){ S.typed=''; const hard=S.diff==='hard'; const letters=c.w.en.replace(/ /g,'').split('').sort(()=>Math.random()-.5);
-    ans=`<div class="typed" id="typed"></div>`+(hard?`<div class="kb">${'qwertyuiop|asdfghjkl|zxcvbnm'.split('|').map(r=>`<div class="kr">${r.split('').map(k=>`<button class="key" data-k="${k}">${k}</button>`).join('')}</div>`).join('')}
+  if(st==='spell'){ S.typed=''; const hard=S.diff==='hard'; const letters=spellKey(c.w.en).replace(/ /g,'').split('').sort(()=>Math.random()-.5);
+    ans=`<div class="typed" id="typed"></div>`+(hard?`<div class="kb">${'abcdefghi|jklmnopqr|stuvwxyz'.split('|').map(r=>`<div class="kr">${r.split('').map(k=>`<button class="key" data-k="${k}">${k}</button>`).join('')}</div>`).join('')}
       <div class="kr"><button class="key wide" data-k=" ">空白</button><button class="key wide" data-k="⌫">⌫</button><button class="key wide go" data-k="✓">送出</button></div></div>`
       :`<div class="tiles">${letters.map((l,i)=>`<button class="tile" data-i="${i}" data-k="${l}">${l}</button>`).join('')}</div><div class="kr"><button class="key wide" data-k="⌫">⌫ 退一格</button></div>`); }
   Pn.innerHTML=`<div class="ptitle">${head}</div>${top}${ans}<div id="slot"></div>`;
