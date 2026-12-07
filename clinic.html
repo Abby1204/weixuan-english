@@ -477,7 +477,7 @@ addEventListener('resize',resize); resize();
 
 /* ---------- UI helpers ---------- */
 let toastTimer;
-function say(text,who='🦔',ms=2800){ const t=document.getElementById('toast'); t.querySelector('.who').textContent=who; document.getElementById('toastText').textContent=text; t.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'),ms); }
+function say(text,who='🦔',ms=2800){ if(who==='🦔' && window.KIKO) window.KIKO.userData.talk=Math.min(ms/1000,1.6); const t=document.getElementById('toast'); t.querySelector('.who').textContent=who; document.getElementById('toastText').textContent=text; t.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'),ms); }
 function pop(text){ const p=document.getElementById('pop'); p.textContent=text; p.classList.add('show'); setTimeout(()=>p.classList.remove('show'),900); }
 function glitch(){ const g=document.getElementById('glitch'); g.classList.remove('on'); void g.offsetWidth; g.classList.add('on'); }
 const fillWord=w=>w==='(不用填)'?'':w;
@@ -990,6 +990,65 @@ function eventResult(){ const c=S.cur; const Pn=document.getElementById('panel')
     <button class="big next" id="bNext">下一位 👣</button>`;
   document.getElementById('bNext').onclick=()=>{ dropProps(c); nextPatient(); };
 }
+/* 栗子: our own hedgehog nurse, standing on the counter (chibi toy style: big head, scrubs, nurse cap).
+   Accessory slots for the clinic shop: kiko.userData.slots.head / .neck / .hand */
+function makeKiko(){
+  const g=new THREE.Group();
+  const skin='#ffcfa8', spike='#8a5a3b', spikeDk='#6e4529', scrub='#4fc3c9', pants='#3f7fe0';
+  // legs + feet
+  [-1,1].forEach(s=>{ const leg=new THREE.Mesh(new THREE.CylinderGeometry(0.11,0.12,0.36,16),EM(pants)); leg.position.set(s*0.14,0.24,0); g.add(leg);
+    const ft=new THREE.Mesh(sph(0.12,16),EM(skin)); ft.scale.set(1,.6,1.35); ft.position.set(s*0.14,0.06,0.05); g.add(ft); });
+  // scrub top
+  const body=new THREE.Mesh(new THREE.CylinderGeometry(0.26,0.31,0.5,24),EM(scrub)); body.position.y=0.66; g.add(body);
+  const hem=new THREE.Mesh(new THREE.TorusGeometry(0.3,0.03,8,24),EM('#3aa9b0')); hem.rotation.x=Math.PI/2; hem.position.y=0.42; g.add(hem);
+  [-1,1].forEach(s=>{ const col=new THREE.Mesh(new THREE.BoxGeometry(0.16,0.04,0.1),EM('#dff7f7')); col.position.set(s*0.08,0.9,0.22); col.rotation.z=s*0.5; g.add(col); });
+  for(let i=0;i<3;i++){ const bt=new THREE.Mesh(sph(0.018,10),EM('#ffffff')); bt.position.set(0,0.82-i*0.11,0.285+i*0.008); g.add(bt); }
+  const pocket=new THREE.Mesh(new THREE.BoxGeometry(0.1,0.08,0.02),EM('#3aa9b0')); pocket.position.set(0.13,0.78,0.27); g.add(pocket);
+  // arms (sleeve + hand) on pivots so she can wave
+  const arms=[-1,1].map(s=>{ const p=new THREE.Group(); p.position.set(s*0.3,0.86,0); g.add(p);
+    const sl=new THREE.Mesh(new THREE.CylinderGeometry(0.08,0.09,0.3,14),EM(scrub)); sl.position.y=-0.14; p.add(sl);
+    const hd=new THREE.Mesh(sph(0.09,16),EM(skin)); hd.position.y=-0.32; p.add(hd);
+    p.rotation.z=s*0.35; return p; });
+  // head
+  const head=new THREE.Group(); head.position.y=1.34; head.scale.setScalar(1.12); g.add(head);
+  const face=new THREE.Mesh(sph(0.42,32),EM(skin)); face.scale.set(1.08,.95,.95); head.add(face);
+  // chestnut spikes: a brown shell behind the face + a ring of soft cones
+  const shell=new THREE.Mesh(sph(0.45,32),EM(spike)); shell.scale.set(1.08,1.02,.8); shell.position.set(0,0.05,-0.2); head.add(shell);
+  for(let r=0;r<2;r++) for(let i=0;i<11;i++){ const th=(i/10-0.5)*Math.PI*1.35+(r?0.12:0);
+    const c=new THREE.Mesh(new THREE.ConeGeometry(r?0.12:0.1,r?0.36:0.3,10),EM(r?spikeDk:spike));
+    const dir=new THREE.Vector3(Math.sin(th),Math.cos(th)*0.95+0.05,r?-0.5:-0.12).normalize();
+    c.position.copy(dir.clone().multiplyScalar(r?0.5:0.52)); c.position.z-=r?0.1:0.06; c.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir); head.add(c); }
+  // big glossy eyes
+  const eyes=[-1,1].map(s=>{ const e=new THREE.Group(); e.position.set(s*0.17,0.03,0.37); head.add(e);
+    const ball=new THREE.Mesh(sph(0.125,20),EM('#120f18',{roughness:.12})); ball.scale.set(.9,1.15,.45); e.add(ball);
+    const hl=new THREE.Mesh(sph(0.04,10),new THREE.MeshBasicMaterial({color:'#ffffff'})); hl.position.set(s*-0.03+0.01,0.05,0.045); e.add(hl);
+    const hl2=new THREE.Mesh(sph(0.014,8),new THREE.MeshBasicMaterial({color:'#ffffff'})); hl2.position.set(0.03,-0.04,0.045); e.add(hl2);
+    return e; });
+  const nose=new THREE.Mesh(sph(0.05,14),EM('#3a2430')); nose.scale.set(1.2,.85,.8); nose.position.set(0,-0.1,0.4); head.add(nose);
+  [-1,1].forEach(s=>{ const ck=new THREE.Mesh(sph(0.06,12),new THREE.MeshStandardMaterial({color:'#ff8fa0',transparent:true,opacity:.55})); ck.scale.set(1.2,.6,.3); ck.position.set(s*0.27,-0.11,0.32); head.add(ck);
+    const ear=new THREE.Mesh(sph(0.08,12),EM(skin)); ear.scale.set(1,1,.5); ear.position.set(s*0.36,0.25,0.05); head.add(ear); });
+  const smile=new THREE.Mesh(new THREE.TorusGeometry(0.045,0.012,6,16,Math.PI),EM('#3a2430')); smile.rotation.z=Math.PI; smile.position.set(0,-0.17,0.39); head.add(smile);
+  // nurse cap with a heart
+  const cap=new THREE.Group(); cap.position.set(0,0.36,0.05); cap.rotation.x=-0.18; head.add(cap);
+  const cb=new THREE.Mesh(new THREE.CylinderGeometry(0.26,0.3,0.16,24),EM('#f4f6fb')); cap.add(cb);
+  const band=new THREE.Mesh(new THREE.CylinderGeometry(0.302,0.302,0.04,24),EM('#bfe9ec')); band.position.y=-0.06; cap.add(band);
+  const heartTex=canvasTex(64,64,(x,w,h)=>{ x.fillStyle='#e8344a'; x.beginPath(); x.moveTo(32,54); x.bezierCurveTo(4,36,8,10,32,22); x.bezierCurveTo(56,10,60,36,32,54); x.fill(); x.fillStyle='#fff'; x.fillRect(29,24,6,20); x.fillRect(23,30,18,6); });
+  const heart=new THREE.Mesh(new THREE.PlaneGeometry(0.16,0.16),new THREE.MeshStandardMaterial({map:heartTex,transparent:true})); heart.position.set(0,0.01,0.282); heart.rotation.x=-0.1; cap.add(heart);
+  const slots={head:new THREE.Group(), neck:new THREE.Group(), hand:new THREE.Group()};
+  slots.head.position.set(0,0.5,0); head.add(slots.head); slots.neck.position.set(0,0.93,0); g.add(slots.neck); slots.hand.position.set(0,-0.36,0.05); arms[1].add(slots.hand);
+  g.userData={head,arms,eyes,cap,slots,talk:0};
+  return g;
+}
+const kiko=makeKiko(); kiko.scale.setScalar(0.62); kiko.position.set(-2.1,1.16,3.2); kiko.rotation.y=0.2;
+kiko.traverse(o=>{ if(o.isMesh){ o.castShadow=true; } }); scene.add(kiko);
+window.KIKO=kiko;
+const kikoLight=new THREE.PointLight('#ffe9d6',4,3.2,1.6); kikoLight.position.set(-1.7,3.0,4.6); scene.add(kikoLight);
+props.push({obj:kiko, update(dt,time){ const u=kiko.userData; u.talk=Math.max(0,u.talk-dt);
+  const t=u.talk>0; kiko.position.y=1.16+(t?Math.abs(Math.sin(time*9))*0.05:0);
+  u.head.rotation.z=Math.sin(time*1.1)*0.05+(t?Math.sin(time*6)*0.08:0); u.head.rotation.x=t?-0.08:0;
+  u.arms[1].rotation.z=t?0.35+Math.PI*0.55+Math.sin(time*10)*0.35:0.35+Math.sin(time*1.3)*0.04;
+  u.arms[0].rotation.z=-0.35-Math.sin(time*1.3)*0.04;
+  const bl=((time+1.7)%3.8)<.12?.12:1; u.eyes.forEach(e=>e.scale.y=bl); } });
 let owlPlush=null;
 function placeOwlPlush(){ if(owlPlush) return; owlPlush=makeOwl(); owlPlush.scale.setScalar(0.28); owlPlush.position.set(1.5,1.16,2.9); owlPlush.rotation.y=-0.3; scene.add(owlPlush); }
 if(P.owl.step>=OWL_TASKS.length) placeOwlPlush();
