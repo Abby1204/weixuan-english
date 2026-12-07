@@ -508,7 +508,7 @@ function giveStar(c){
   if(c && c.kind==='grammar' && c.q){ P.qs=P.qs||{}; const k=c.q.s; if((P.qs[k]||0)>=CAP){ pop('這題的星星拿滿了'); return false; } P.qs[k]=(P.qs[k]||0)+1; }
   S.stars++; pop(PARENT?'+1 ⭐(家長模式不計)':'+1 ⭐'); hostPost({type:'clinic-star',n:1}); return true; }
 hostListeners.push(d=>{ if(d.type==='clinic-stars'){ if(d.mode==='vicky'){ S.stars=d.season; hud(); } }
-  else if(d.type==='clinic-init'){ if((d.mode==='parent')!==PARENT) location.reload(); else if(!PARENT){ S.stars=d.season; hud(); } } });
+  else if(d.type==='clinic-init'){ if((d.mode==='parent')!==PARENT) location.reload(); else { if(!PARENT){ S.stars=d.season; hud(); } if(d.scope){ hostScope(d.scope); applyScope(); } } } });
 function day(){ const k=today(); const d=P.days[k]||(P.days[k]={ok:0,n:0,word:0,grammar:0,miss:{},done:false}); if(!d.tw) d.tw={}; return d; }
 const DZ={easy:'簡單',normal:'普通',hard:'困難'};
 const taskDone=()=>Object.keys(day().tw).length;
@@ -556,12 +556,16 @@ function openParent(){ if(!parentOK) return askPw(openParent);
   <p>單字數量</p><div style="display:flex;gap:10px;align-items:center"><button class="chip btn" id="pMinus">−5</button><b style="font-size:24px">${P.task.n} 個</b><button class="chip btn" id="pPlus">+5</button><span class="note">(共 ${VOCAB.length} 字)</span></div>
   <p>要在哪個難度答對才算</p><div style="display:flex;gap:8px;flex-wrap:wrap">${['easy','normal','hard'].map(k=>`<button class="chip btn" data-pd="${k}" style="background:${P.task.diff===k?'#7fdc8a':'#fff'}">${DZ[k]}${k==='hard'?'(打字、沒提示)':''}</button>`).join('')}</div>
   <p class="note">改設定會從今天已答對的數重新算(只算新難度答對的字)。</p>
+  <div style="border-top:2px dashed var(--line);margin-top:10px;padding-top:8px"><b>🪙 診所點數</b>:<b id="pCp">${P.cp}</b> 點
+    <div class="row" style="justify-content:flex-start;margin-top:6px">${[-10,-1,1,10].map(n=>`<button class="chip btn" data-cp="${n}">${n>0?'+':''}${n}</button>`).join('')}</div>
+    <p class="note">${PARENT?'⚠️ 現在是家長模式,這裡改的不會存到蔚瑄的點數;要回蔚瑄模式再調。':'修正多拿或少拿的點數(不會低於 0)。'}</p></div>
   <div style="border-top:2px dashed var(--line);margin-top:10px;padding-top:8px"><b>🦉 貓頭鷹教授</b>:任務 ${P.owl.step}/${OWL_TASKS.length}${P.owl.day===today()?',今天已經來過':',今天還沒來'}
     <div class="row" style="justify-content:flex-start;margin-top:6px"><button class="chip btn" id="owlAgain">今天讓他再來一次</button><button class="chip btn" id="owlBack" ${P.owl.step?'':'disabled'}>任務退回一格</button></div>
     <p class="note">按了之後,下一位病人就是教授。</p></div>`;
   document.getElementById('ovParent').classList.remove('hidden');
   document.getElementById('pMinus').onclick=()=>{ P.task.n=Math.max(5,P.task.n-5); taskChanged(); };
   document.getElementById('pPlus').onclick=()=>{ P.task.n=Math.min(VOCAB.length,P.task.n+5); taskChanged(); };
+  b.querySelectorAll('[data-cp]').forEach(x=>x.onclick=()=>{ P.cp=Math.max(0,P.cp+(+x.dataset.cp)); document.getElementById('pCp').textContent=P.cp; cpHud(); persist(); });
   document.getElementById('owlAgain').onclick=()=>{ P.owl.day=''; S.owlTried=false; persist(); openParent(); };
   document.getElementById('owlBack').onclick=()=>{ if(P.owl.step>0){ P.owl.step--; P.owl.day=''; S.owlTried=false; if(P.owl.step<OWL_TASKS.length && owlPlush){ scene.remove(owlPlush); owlPlush=null; } persist(); openParent(); } };
   b.querySelectorAll('[data-pd]').forEach(x=>x.onclick=()=>{ if(P.task.diff!==x.dataset.pd){ P.task.diff=x.dataset.pd; day().tw={}; } taskChanged(); });
@@ -1242,10 +1246,14 @@ function goHome(){
 }
 document.getElementById('btnHome').onclick=goHome;
 /* ---------- scope (which lessons / which grammar) ---------- */
-const RANGE_ZH={midterm:'期中',final:'期末'};
+const RANGE_ZH={midterm:'期中',final:'期末','':'期中＋期末'};
 const allLessons=[...new Set(ALLV.map(v=>v.l))].sort((a,b)=>a-b);
 const allRanges=[...new Set(GQ.map(q=>q.range))];
 if(!P.scope) P.scope={lessons:[],range:allRanges.includes('final')?'final':(allRanges[0]||''),types:[]};
+/* inside the app the scope follows the home screen (selected lessons, last grammar range/types); no buttons here */
+function hostScope(sc){ if(!sc) return; P.scope=Object.assign({},P.scope,{lessons:(sc.lessons||[]).map(Number), range: sc.range==='all'?'':(sc.range||''), types:(sc.types||[]).slice()}); }
+if(HOST && INIT) hostScope(INIT.scope);
+if(HOST && INIT) document.querySelectorAll('.scopebtn').forEach(b=>b.hidden=true);
 function applyScope(){
   const L=new Set(P.scope.lessons); VOCAB=L.size?ALLV.filter(v=>L.has(v.l)):ALLV.slice(); if(!VOCAB.length) VOCAB=ALLV.slice();
   const T=new Set(P.scope.types); QUESTIONS=GQ.filter(q=>(!P.scope.range||q.range===P.scope.range)&&(!T.size||T.has(q.type))); if(!QUESTIONS.length) QUESTIONS=GQ.slice();
