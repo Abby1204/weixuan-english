@@ -656,7 +656,8 @@ function cardHtml(inner,extra=''){ const c=S.cur; const name=c.type==='ghost'?'�
   return `<div class="form"><div class="hd"><span>📋 掛號單 · ${name}</span><span>${n}</span></div><div class="say"><span>${inner}</span><button class="spk" id="spk">🔊</button></div>${extra}</div>`; }
 const wordCard=(en,zh,cls='')=>`<div class="wcard ${cls}"><div class="en">${en}</div><div class="zh">${zh}</div></div>`;
 function speakCur(){ const c=S.cur; if(c.kind==='word') return speak(c.w.en);
-  if(c.type==='ghost') return speak(plain(c.q.s,'blank')); speak(plain(c.q.s, S.phase==='result'?c.q.o[c.q.a]:c.word)); }
+  // a sentence shown with a blank is read with "blank", never with the answer (only 別看它 is a listening question on purpose)
+  if(c.type==='ghost' || (c.type==='event' && c.ev!=='look' && S.phase!=='result')) return speak(plain(c.q.s,'blank')); speak(plain(c.q.s, S.phase==='result'?c.q.o[c.q.a]:c.word)); }
 function renderPanel(){
   if(S.cur && S.cur.type==='event'){ if(S.phase==='event') return renderEvent(); if(S.phase==='result') return eventResult(); }
   const P=document.getElementById('panel'); const c=S.cur;
@@ -932,7 +933,8 @@ function speakEventItem(){ const c=S.cur; if(!c||c.type!=='event') return; const
   if(c.ev==='owl') return speak(c.items[c.si].en);
   if(c.ev==='bed') return speak(`I'm hungry! I want ${c.w.en}!`);
   if(c.kind==='word') return speak(c.w.en);
-  if(c.kind==='grammar') return speak(plain(c.q.s,c.q.o[c.q.a]));
+  // only 別看它 is a listening question; a sentence shown with a blank (霧團 快答) is read with "blank", not the answer
+  if(c.kind==='grammar') return speak(plain(c.q.s, c.ev==='look'?c.q.o[c.q.a]:'blank'));
 }
 function evCard(title,inner){ return `<div class="form"><div class="hd"><span>${title}</span><span>特別訪客</span></div><div class="say"><span>${inner}</span><button class="spk" id="spk">🔊</button></div></div>`; }
 function renderEvent(){
