@@ -3252,6 +3252,7 @@ window.addEventListener('message', ev=>{
                                 Newest task.at wins; we answer / push clinic-data {data:{task}} whenever
                                 the cloud or this message brings a newer one, so an open clinic on another
                                 device picks it up instead of overwriting it with its old setting.
+     clinic-word {en,ok,decay} -> bumpWordStat (蔚瑄模式 only), so clinic answers count toward the home 常錯單字
      clinic-home             -> back to the home screen */
 function clinicPost(msg){ const f = document.getElementById('clinicFrame'); if(f && f.contentWindow) f.contentWindow.postMessage(msg, '*'); }
 function clinicInitMsg(){
@@ -3284,6 +3285,7 @@ window.addEventListener('message', ev=>{
   if(d.type === 'clinic-lock'){ if(d.on) spellLockStart(); else spellLockStop(); return; }
   if(d.type === 'clinic-open'){ if(d.screen === 'flash' || d.screen === 'reference'){ clinicReturn = true; openActivity(d.screen); } return; }
   if(d.type === 'clinic-pw'){ clinicPost({type:'clinic-pw-result', ok: d.pw === config.parentPassword}); return; }
+  if(d.type === 'clinic-word'){ if(vicky && typeof d.en === 'string' && d.en) bumpWordStat(d.en, !!d.ok, !!d.decay); return; }
   if(d.type === 'clinic-home'){ goHome(); return; }
 });
 
