@@ -127,9 +127,10 @@ mark.good{background:#d7f5e1;color:#23874a}
 .tile{width:46px;height:50px;border:3px solid var(--line);border-radius:12px;background:#fdfaf2;box-shadow:0 4px 0 var(--line);font-family:"Fredoka";font-size:24px;font-weight:700;color:#2b2233}
 .tile.used{opacity:.25;box-shadow:none}
 .kb{display:grid;gap:6px;margin-top:6px}.kr{display:flex;gap:5px;justify-content:center;margin-top:6px}
-.key{flex:1;max-width:44px;height:46px;border:2.5px solid var(--line);border-radius:10px;background:#fdfaf2;box-shadow:0 3px 0 var(--line);font-family:"Fredoka";font-size:20px;font-weight:700;color:#2b2233}
+.key{flex:1;max-width:58px;height:58px;border:2.5px solid var(--line);border-radius:10px;background:#fdfaf2;box-shadow:0 3px 0 var(--line);font-family:"Fredoka";font-size:28px;font-weight:700;color:#2b2233}
 .key.wide{max-width:none;flex:2;font-family:"Noto Sans TC";font-size:16px}.key.go{background:var(--sun)}
 @media (orientation:portrait){.stage{flex:0 0 50vh;flex:0 0 50dvh}.panel{flex:1}}
+@media (orientation:portrait) and (min-width:600px){.key{max-width:74px;height:64px;font-size:30px}}
 @media (min-width:900px) and (orientation:landscape){
   .app{display:grid;grid-template-columns:1fr 420px;grid-template-rows:auto 1fr}
   .top{grid-column:1 / 3}.stage{grid-column:1}.panel{grid-column:2;border-top:0;border-left:3px solid var(--line)}
@@ -259,6 +260,8 @@ const SFX = {
   rare(){ const a=ac(); if(!a) return; const t=a.currentTime; [523,659,784,1047,1319].forEach((f,i)=>{ const o=a.createOscillator(); o.type='square'; o.frequency.value=f; const g=a.createGain(); const s=t+i*0.08;
     g.gain.setValueAtTime(0.0001,s); g.gain.exponentialRampToValueAtTime(0.08,s+0.02); g.gain.exponentialRampToValueAtTime(0.0001,s+0.4); o.connect(g).connect(a.destination); o.start(s); o.stop(s+0.42); }); }
 };
+/* same as the home spelling keyboard: each tapped letter is read out, queued so fast taps don't cut each other off */
+function speakKey(k){ if(!('speechSynthesis' in window)) return; try{ const u=new SpeechSynthesisUtterance(k===' '?'space':k); u.lang='en-US'; u.rate=0.7; speechSynthesis.speak(u); }catch(e){} }
 function speak(text){ if(!('speechSynthesis' in window)) return; speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(text); u.lang='en-US'; u.rate=0.9; speechSynthesis.speak(u); }
 
 /* ---------- three.js ---------- */
@@ -684,7 +687,7 @@ function renderPanel(){
       const top = hard ? cardHtml('🔊 聽發音,把單字打出來(沒有提示)') : cardHtml('中文:'+c.w.zh+(G?'':`,它寫成 <mark>${c.showEn}</mark>`));
       const letters=spellKey(c.w.en).replace(/ /g,'').split('').sort(()=>Math.random()-.5);
       P.innerHTML=`<div class="ptitle">${title}</div>${top}<div class="typed" id="typed"></div>
-        ${hard?`<div class="kb">${'abcdefghi|jklmnopqr|stuvwxyz'.split('|').map(r=>`<div class="kr">${r.split('').map(k=>`<button class="key" data-k="${k}">${k}</button>`).join('')}</div>`).join('')}
+        ${hard?`<div class="kb">${'abcdefg|hijklmn|opqrst|uvwxyz'.split('|').map(r=>`<div class="kr">${r.split('').map(k=>`<button class="key" data-k="${k}">${k}</button>`).join('')}</div>`).join('')}
           <div class="kr"><button class="key wide" data-k=" ">空白</button><button class="key wide" data-k="⌫">⌫</button><button class="key wide go" data-k="✓">送出</button></div></div>`
         :`<div class="tiles">${letters.map((l,i)=>`<button class="tile" data-i="${i}" data-k="${l}">${l}</button>`).join('')}</div>
           <div class="kr"><button class="key wide" data-k="⌫">⌫ 退一格</button></div>`}<div id="slot"></div>`;
@@ -714,9 +717,9 @@ function typeKey(k,btn){
   if(S.busy) return; const c=S.cur, hard=S.diff==='hard'; const need=spellKey(c.w.en).replace(/ /g,'').length;
   if(k==='⌫'){ if(!hard){ S.tileStack=(S.tileStack||[]).filter(t=>t.isConnected && t.classList.contains('used')); const lt=S.tileStack.pop(); if(lt) lt.classList.remove('used'); } S.typed=S.typed.slice(0,-1); drawTyped(); return; }
   if(k==='✓'){ checkTyped(S.typed); return; }
-  if(hard){ S.typed+=k; drawTyped(); return; }
+  if(hard){ speakKey(k); S.typed+=k; drawTyped(); return; }
   if(btn.classList.contains('used')) return;
-  btn.classList.add('used'); (S.tileStack=S.tileStack||[]).push(btn); S.typed+=k; drawTyped();
+  speakKey(k); btn.classList.add('used'); (S.tileStack=S.tileStack||[]).push(btn); S.typed+=k; drawTyped();
   if(S.typed.length>=need){ const sp=spellKey(c.w.en); let r='',k2=0; for(const ch of sp){ if(ch===' ') r+=' '; else r+=S.typed[k2++]; } setTimeout(()=>checkTyped(r),250); }
 }
 function checkTyped(str){
@@ -954,7 +957,7 @@ function renderEvent(){
   else if(st==='g4hidden'||(st==='quick'&&c.kind==='grammar')){ const opts=c.q.o.map((o,j)=>({o,j})).sort(()=>Math.random()-.5);
     ans=`<div class="meds">${opts.map(({o,j})=>`<button class="med" data-ok="${j===c.q.a?1:0}">${o==='(不用填)'?'✂️ 不用填':esc(o)}</button>`).join('')}</div>`; }
   if(st==='spell'){ S.typed=''; const hard=S.diff==='hard'; const letters=spellKey(c.w.en).replace(/ /g,'').split('').sort(()=>Math.random()-.5);
-    ans=`<div class="typed" id="typed"></div>`+(hard?`<div class="kb">${'abcdefghi|jklmnopqr|stuvwxyz'.split('|').map(r=>`<div class="kr">${r.split('').map(k=>`<button class="key" data-k="${k}">${k}</button>`).join('')}</div>`).join('')}
+    ans=`<div class="typed" id="typed"></div>`+(hard?`<div class="kb">${'abcdefg|hijklmn|opqrst|uvwxyz'.split('|').map(r=>`<div class="kr">${r.split('').map(k=>`<button class="key" data-k="${k}">${k}</button>`).join('')}</div>`).join('')}
       <div class="kr"><button class="key wide" data-k=" ">空白</button><button class="key wide" data-k="⌫">⌫</button><button class="key wide go" data-k="✓">送出</button></div></div>`
       :`<div class="tiles">${letters.map((l,i)=>`<button class="tile" data-i="${i}" data-k="${l}">${l}</button>`).join('')}</div><div class="kr"><button class="key wide" data-k="⌫">⌫ 退一格</button></div>`); }
   Pn.innerHTML=`<div class="ptitle">${head}</div>${top}${ans}<div id="slot"></div>`;
